@@ -38,7 +38,7 @@ dependencies:
   shared_preferences: ^2.3.3
   google_fonts: ^6.2.1
   provider: ^6.1.2
-  pocketbase: ^0.22.0
+  pocketbase: ^0.26.0
   showcaseview: ^3.0.0
   share_plus: ^10.1.4
   http: ^1.2.0
