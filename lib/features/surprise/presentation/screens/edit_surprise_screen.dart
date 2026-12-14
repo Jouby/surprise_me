@@ -170,9 +170,9 @@ class _EditSurpriseScreenState extends State<EditSurpriseScreen> {
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             itemCount: _elements.length,
-            onReorder: (oldIndex, newIndex) {
+            // onReorderItem fournit déjà l'index ajusté après retrait
+            onReorderItem: (oldIndex, newIndex) {
               setState(() {
-                if (newIndex > oldIndex) newIndex--;
                 final item = _elements.removeAt(oldIndex);
                 _elements.insert(newIndex, item);
               });

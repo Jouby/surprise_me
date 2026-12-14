@@ -22,18 +22,13 @@ class SurpriseProvider extends ChangeNotifier {
   final IUnlockRepository _unlockRepository;
 
   SurpriseProvider({
-    required FetchSurprisesUseCase fetchSurprises,
-    required CreateSurpriseUseCase createSurprise,
-    required JoinSurpriseUseCase joinSurprise,
-    required DeleteSurpriseUseCase deleteSurprise,
-    required UpdateSurpriseUseCase updateSurprise,
-    required IUnlockRepository unlockRepository,
-  }) : _fetchSurprises = fetchSurprises,
-       _createSurprise = createSurprise,
-       _joinSurprise = joinSurprise,
-       _deleteSurprise = deleteSurprise,
-       _updateSurprise = updateSurprise,
-       _unlockRepository = unlockRepository {
+    required this._fetchSurprises,
+    required this._createSurprise,
+    required this._joinSurprise,
+    required this._deleteSurprise,
+    required this._updateSurprise,
+    required this._unlockRepository,
+  }) {
     load();
   }
 
