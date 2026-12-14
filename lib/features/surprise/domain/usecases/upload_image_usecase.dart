@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import '../repositories/i_surprise_repository.dart';
 
 class UploadImageUseCase {

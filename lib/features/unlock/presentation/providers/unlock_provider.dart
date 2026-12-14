@@ -10,12 +10,10 @@ class UnlockProvider extends ChangeNotifier {
   final IUnlockRepository _repository;
 
   UnlockProvider({
-    required TryUnlockUseCase tryUnlock,
-    required IsUnlockedUseCase isUnlocked,
-    required IUnlockRepository repository,
-  }) : _tryUnlock = tryUnlock,
-       _isUnlocked = isUnlocked,
-       _repository = repository;
+    required this._tryUnlock,
+    required this._isUnlocked,
+    required this._repository,
+  });
 
   /// Charge les codes débloqués pour une surprise donnée (idempotent).
   Future<void> loadCodesForSurprise(String surpriseId) async {

@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+
 import '../../../../core/theme/app_theme.dart';
 
 const _categories = [
@@ -179,9 +180,8 @@ class _EmojiPickerSheetState extends State<EmojiPickerSheet>
               children: [
                 Text(
                   'Choisir un emoji',
-                  style: Theme.of(
-                    context,
-                  ).textTheme.headlineMedium?.copyWith(fontSize: 18),
+                  style: Theme.of(context).textTheme.headlineMedium
+                      ?.copyWith(fontSize: 18),
                 ),
                 const Spacer(),
                 if (widget.selected.isNotEmpty)

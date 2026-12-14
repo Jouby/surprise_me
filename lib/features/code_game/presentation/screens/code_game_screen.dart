@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../domain/entities/code_game_state.dart';
@@ -56,10 +57,8 @@ class _CodeGameScreenState extends State<CodeGameScreen> {
         ),
         title: Text(
           context.l10n.elementTypeCodeGame,
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.w700,
-            color: AppTheme.textDark,
-          ),
+          style: Theme.of(context).textTheme.titleMedium
+              ?.copyWith(fontWeight: FontWeight.w700, color: AppTheme.textDark),
         ),
         centerTitle: true,
         actions: [

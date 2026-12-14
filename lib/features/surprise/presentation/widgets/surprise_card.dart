@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+
 import '../../domain/entities/surprise.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/color_utils.dart';
@@ -76,10 +77,8 @@ class SurpriseCard extends StatelessWidget {
                   children: [
                     Text(
                       surprise.title,
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        color: AppTheme.textDark,
-                        fontSize: 17,
-                      ),
+                      style: Theme.of(context).textTheme.titleMedium
+                          ?.copyWith(color: AppTheme.textDark, fontSize: 17),
                     ),
                     if (showProgress) ...[
                       const SizedBox(height: 10),

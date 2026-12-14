@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+
 import '../../../../core/l10n/l10n.dart';
 
 import '../../domain/entities/element_draft.dart';
@@ -147,9 +148,8 @@ class _EditSurpriseScreenState extends State<EditSurpriseScreen> {
         ),
         title: Text(
           context.l10n.editSurprise,
-          style: Theme.of(
-            context,
-          ).textTheme.headlineMedium?.copyWith(fontSize: 20),
+          style: Theme.of(context).textTheme.headlineMedium
+              ?.copyWith(fontSize: 20),
         ),
         centerTitle: true,
       ),
@@ -170,9 +170,9 @@ class _EditSurpriseScreenState extends State<EditSurpriseScreen> {
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             itemCount: _elements.length,
-            onReorder: (oldIndex, newIndex) {
+            // onReorderItem fournit déjà l'index ajusté après retrait
+            onReorderItem: (oldIndex, newIndex) {
               setState(() {
-                if (newIndex > oldIndex) newIndex--;
                 final item = _elements.removeAt(oldIndex);
                 _elements.insert(newIndex, item);
               });

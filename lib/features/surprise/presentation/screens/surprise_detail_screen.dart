@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -73,9 +73,8 @@ class _SurpriseDetailScreenState extends State<SurpriseDetailScreen> {
     setState(() => _onboardingPending = true);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && _showcaseContext != null) {
-        ShowCaseWidget.of(
-          _showcaseContext!,
-        ).startShowCase([_showcaseKeyElement, _showcaseKeyUnlock]);
+        ShowCaseWidget.of(_showcaseContext!)
+            .startShowCase([_showcaseKeyElement, _showcaseKeyUnlock]);
       }
     });
   }
@@ -177,8 +176,7 @@ class _SurpriseDetailScreenState extends State<SurpriseDetailScreen> {
                           if (index == 0 && _onboardingPending) {
                             return Showcase(
                               key: _showcaseKeyElement,
-                              description:
-                                  'Chaque élément est verrouillé par un code secret. 🔒\nTu dois entrer le bon code pour révéler son contenu !',
+                              description: 'Chaque élément est verrouillé par un code secret. 🔒\nTu dois entrer le bon code pour révéler son contenu !',
                               child: tile,
                             );
                           }
@@ -554,9 +552,8 @@ class _SurpriseDetailScreenState extends State<SurpriseDetailScreen> {
       ),
       title: Text(
         surprise.title,
-        style: Theme.of(
-          context,
-        ).textTheme.headlineMedium?.copyWith(fontSize: 20),
+        style: Theme.of(context).textTheme.headlineMedium
+            ?.copyWith(fontSize: 20),
       ),
       centerTitle: true,
       actions: [
@@ -623,9 +620,8 @@ class _SurpriseDetailScreenState extends State<SurpriseDetailScreen> {
       ),
       title: Text(
         surprise.title,
-        style: Theme.of(
-          context,
-        ).textTheme.headlineMedium?.copyWith(fontSize: 20),
+        style: Theme.of(context).textTheme.headlineMedium
+            ?.copyWith(fontSize: 20),
       ),
       centerTitle: true,
       actions: [
@@ -837,9 +833,8 @@ class _ShareSheet extends StatelessWidget {
           const SizedBox(height: 10),
           Text(
             context.l10n.shareSheetTitle(surprise.title),
-            style: Theme.of(
-              context,
-            ).textTheme.headlineMedium?.copyWith(fontSize: 20),
+            style: Theme.of(context).textTheme.headlineMedium
+                ?.copyWith(fontSize: 20),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 8),

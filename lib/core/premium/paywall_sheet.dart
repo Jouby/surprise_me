@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../l10n/l10n.dart';
@@ -102,9 +102,8 @@ class _PaywallSheetState extends State<PaywallSheet> {
           const SizedBox(height: 16),
           Text(
             context.l10n.premiumTitle,
-            style: Theme.of(
-              context,
-            ).textTheme.headlineMedium?.copyWith(fontSize: 22),
+            style: Theme.of(context).textTheme.headlineMedium
+                ?.copyWith(fontSize: 22),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 24),

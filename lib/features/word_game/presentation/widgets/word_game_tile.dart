@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+
 import '../../domain/entities/word_game_state.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/l10n/l10n.dart';
