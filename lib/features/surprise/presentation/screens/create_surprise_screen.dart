@@ -1,8 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
+
 import '../../../../core/config/app_config.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../domain/entities/element_draft.dart';
@@ -118,9 +119,8 @@ class _CreateSurpriseScreenState extends State<CreateSurpriseScreen> {
         ),
         title: Text(
           context.l10n.createSurprise,
-          style: Theme.of(
-            context,
-          ).textTheme.headlineMedium?.copyWith(fontSize: 20),
+          style: Theme.of(context).textTheme.headlineMedium
+              ?.copyWith(fontSize: 20),
         ),
         centerTitle: true,
       ),
@@ -280,9 +280,8 @@ class _CreateSurpriseScreenState extends State<CreateSurpriseScreen> {
               const SizedBox(height: 24),
               Text(
                 context.l10n.surpriseCreated,
-                style: Theme.of(
-                  context,
-                ).textTheme.headlineMedium?.copyWith(fontSize: 26),
+                style: Theme.of(context).textTheme.headlineMedium
+                    ?.copyWith(fontSize: 26),
               ),
               const SizedBox(height: 10),
               Text(

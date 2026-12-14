@@ -1,8 +1,9 @@
 import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/premium/paywall_sheet.dart';
 import '../../../../core/premium/premium_provider.dart';
@@ -321,9 +322,8 @@ class _ElementFormSheetState extends State<ElementFormSheet> {
             const SizedBox(height: 20),
             Text(
               _isEditing ? context.l10n.editElement : context.l10n.newElement,
-              style: Theme.of(
-                context,
-              ).textTheme.headlineMedium?.copyWith(fontSize: 20),
+              style: Theme.of(context).textTheme.headlineMedium
+                  ?.copyWith(fontSize: 20),
             ),
             const SizedBox(height: 20),
             // ── Sélecteur deux niveaux ────────────────────────────────────

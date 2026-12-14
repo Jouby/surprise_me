@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/color_utils.dart';
@@ -66,9 +66,8 @@ class ColorPickerSheet extends StatelessWidget {
             children: [
               Text(
                 'Couleur thème',
-                style: Theme.of(
-                  context,
-                ).textTheme.headlineMedium?.copyWith(fontSize: 18),
+                style: Theme.of(context).textTheme.headlineMedium
+                    ?.copyWith(fontSize: 18),
               ),
               const Spacer(),
               // Aperçu de la couleur sélectionnée

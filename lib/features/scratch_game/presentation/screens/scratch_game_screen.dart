@@ -1,7 +1,8 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/l10n/l10n.dart';
 
@@ -71,9 +72,8 @@ class _ScratchGameScreenState extends State<ScratchGameScreen>
   // ── Chargement image ──────────────────────────────────────────────────────
 
   void _loadNetworkImage() {
-    final stream = NetworkImage(
-      widget.content,
-    ).resolve(ImageConfiguration.empty);
+    final stream = NetworkImage(widget.content)
+        .resolve(ImageConfiguration.empty);
     stream.addListener(
       ImageStreamListener(
         (info, _) {
@@ -149,10 +149,8 @@ class _ScratchGameScreenState extends State<ScratchGameScreen>
         ),
         title: Text(
           context.l10n.elementTypeScratch,
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.w700,
-            color: AppTheme.textDark,
-          ),
+          style: Theme.of(context).textTheme.titleMedium
+              ?.copyWith(fontWeight: FontWeight.w700, color: AppTheme.textDark),
         ),
         centerTitle: true,
       ),

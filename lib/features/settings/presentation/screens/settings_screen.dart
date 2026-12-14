@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -360,9 +360,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ),
       title: Text(
         context.l10n.settings,
-        style: Theme.of(
-          context,
-        ).textTheme.headlineMedium?.copyWith(fontSize: 20),
+        style: Theme.of(context).textTheme.headlineMedium
+            ?.copyWith(fontSize: 20),
       ),
       centerTitle: true,
     );

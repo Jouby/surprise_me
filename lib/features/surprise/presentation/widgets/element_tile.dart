@@ -1,5 +1,7 @@
 import 'dart:ui';
-import 'package:flutter/material.dart';
+
+import 'package:material_ui/material_ui.dart';
+
 import '../../domain/entities/surprise_element.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/l10n/l10n.dart';
@@ -185,10 +187,8 @@ class ElementTile extends StatelessWidget {
             Expanded(
               child: Text(
                 element.content,
-                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                  color: AppTheme.textDark,
-                  fontSize: 15,
-                ),
+                style: Theme.of(context).textTheme.bodyLarge
+                    ?.copyWith(color: AppTheme.textDark, fontSize: 15),
               ),
             ),
           ],
@@ -243,11 +243,8 @@ class ElementTile extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
       child: Text(
         element.content,
-        style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-          color: AppTheme.textMid,
-          fontSize: 14.5,
-          height: 1.6,
-        ),
+        style: Theme.of(context).textTheme.bodyLarge
+            ?.copyWith(color: AppTheme.textMid, fontSize: 14.5, height: 1.6),
       ),
     );
   }

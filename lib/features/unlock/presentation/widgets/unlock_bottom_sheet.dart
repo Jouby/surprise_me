@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+
 import '../providers/unlock_provider.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/text_formatters.dart';
@@ -104,18 +105,15 @@ class _UnlockBottomSheetState extends State<UnlockBottomSheet> {
           const SizedBox(height: 16),
           Text(
             context.l10n.enterYourCode,
-            style: Theme.of(
-              context,
-            ).textTheme.headlineMedium?.copyWith(fontSize: 22),
+            style: Theme.of(context).textTheme.headlineMedium
+                ?.copyWith(fontSize: 22),
           ),
           const SizedBox(height: 8),
           Text(
             context.l10n.codeUnlocksElement,
             textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: AppTheme.textLight,
-              fontSize: 14,
-            ),
+            style: Theme.of(context).textTheme.bodyMedium
+                ?.copyWith(color: AppTheme.textLight, fontSize: 14),
           ),
           const SizedBox(height: 28),
           TextField(

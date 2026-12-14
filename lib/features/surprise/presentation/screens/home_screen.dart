@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -241,8 +241,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               if (index == 0 && _onboardingPending) {
                                 return Showcase(
                                   key: _showcaseKeyCard,
-                                  description:
-                                      'Voilà ta surprise de bienvenue ! 🎉\nAppuie dessus pour l\'explorer et découvrir comment Surprise Me fonctionne.',
+                                  description: 'Voilà ta surprise de bienvenue ! 🎉\nAppuie dessus pour l\'explorer et découvrir comment Surprise Me fonctionne.',
                                   child: card,
                                 );
                               }
@@ -301,9 +300,8 @@ class _HomeScreenState extends State<HomeScreen> {
         titlePadding: const EdgeInsets.fromLTRB(20, 0, 0, 16),
         title: Text(
           context.l10n.yourSurprises,
-          style: Theme.of(
-            context,
-          ).textTheme.headlineMedium?.copyWith(fontSize: 20, color: titleColor),
+          style: Theme.of(context).textTheme.headlineMedium
+              ?.copyWith(fontSize: 20, color: titleColor),
         ),
         background: Container(color: _headerExpanded),
       ),
@@ -321,9 +319,8 @@ class _HomeScreenState extends State<HomeScreen> {
             const SizedBox(height: 16),
             Text(
               context.l10n.noSurpriseYet,
-              style: Theme.of(
-                context,
-              ).textTheme.titleMedium?.copyWith(color: AppTheme.textMid),
+              style: Theme.of(context).textTheme.titleMedium
+                  ?.copyWith(color: AppTheme.textMid),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 8),
@@ -357,9 +354,8 @@ class _HomeScreenState extends State<HomeScreen> {
             const SizedBox(height: 16),
             Text(
               context.l10n.loadError,
-              style: Theme.of(
-                context,
-              ).textTheme.titleMedium?.copyWith(color: AppTheme.textMid),
+              style: Theme.of(context).textTheme.titleMedium
+                  ?.copyWith(color: AppTheme.textMid),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 16),
@@ -392,8 +388,7 @@ class _HomeScreenState extends State<HomeScreen> {
           Expanded(
             child: Showcase(
               key: _showcaseKeyJoin,
-              description:
-                  'Tu as reçu un code de partage ?\nUtilise ce bouton pour rejoindre la surprise d\'un proche. 🔗',
+              description: 'Tu as reçu un code de partage ?\nUtilise ce bouton pour rejoindre la surprise d\'un proche. 🔗',
               child: _FabButton(
                 label: context.l10n.join,
                 icon: Icons.qr_code_scanner_rounded,
@@ -406,8 +401,7 @@ class _HomeScreenState extends State<HomeScreen> {
           Expanded(
             child: Showcase(
               key: _showcaseKeyCreate,
-              description:
-                  'Prêt à créer ta propre surprise ?\nAppuie ici pour commencer ! 🎁',
+              description: 'Prêt à créer ta propre surprise ?\nAppuie ici pour commencer ! 🎁',
               child: _FabButton(
                 label: context.l10n.create,
                 icon: Icons.add_rounded,
@@ -583,9 +577,8 @@ class _JoinSheetState extends State<_JoinSheet> {
           const SizedBox(height: 16),
           Text(
             context.l10n.joinSurpriseTitle,
-            style: Theme.of(
-              context,
-            ).textTheme.headlineMedium?.copyWith(fontSize: 22),
+            style: Theme.of(context).textTheme.headlineMedium
+                ?.copyWith(fontSize: 22),
           ),
           const SizedBox(height: 8),
           Text(
