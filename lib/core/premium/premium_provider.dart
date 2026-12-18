@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 
 import '../utils/error_utils.dart';
@@ -26,7 +27,7 @@ class PremiumProvider extends ChangeNotifier {
   Future<void> init() async {
     try {
       final apiKey = Platform.isIOS ? _appleApiKey : _googleApiKey;
-      await Purchases.setLogLevel(LogLevel.error);
+      await Purchases.setLogLevel(kDebugMode ? LogLevel.debug : LogLevel.error);
       await Purchases.configure(PurchasesConfiguration(apiKey));
       await _refresh();
     } catch (e) {
@@ -46,29 +47,60 @@ class PremiumProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Récupère le package « lifetime » de l'offering courante.
+  /// Si le package n'est pas typé lifetime côté RevenueCat (identifiant
+  /// personnalisé), on se rabat sur le premier package disponible.
+  Package? _lifetimePackage(Offerings offerings) {
+    final current = offerings.current;
+    if (current == null) return null;
+    return current.lifetime ??
+        (current.availablePackages.isNotEmpty
+            ? current.availablePackages.first
+            : null);
+  }
+
   Future<void> _fetchPrice() async {
     try {
       final offerings = await Purchases.getOfferings();
-      final price = offerings.current?.lifetime?.storeProduct.priceString;
+      final price = _lifetimePackage(offerings)?.storeProduct.priceString;
       if (price != null && price != _priceString) {
         _priceString = price;
         notifyListeners();
       }
-    } catch (_) {}
+    } catch (e) {
+      debugPrint('[Premium] getOfferings failed: $e');
+    }
   }
 
+  /// Lance l'achat. Retourne `false` si l'utilisateur annule,
+  /// lève une exception pour toute autre erreur (affichée dans le paywall).
   Future<bool> purchase() async {
     try {
       final offerings = await Purchases.getOfferings();
-      final package = offerings.current?.lifetime;
-      if (package == null) return false;
-      await Purchases.purchase(PurchaseParams.package(package));
-      final info = await Purchases.getCustomerInfo();
-      _isPremium = info.entitlements.active.containsKey(_entitlement);
+      final package = _lifetimePackage(offerings);
+      if (package == null) {
+        // Avant : retour silencieux de false → le bouton ne faisait rien.
+        throw StateError(
+          'No purchasable package: current offering is '
+          '${offerings.current == null ? 'missing' : 'empty'} in RevenueCat',
+        );
+      }
+      final result = await Purchases.purchase(PurchaseParams.package(package));
+      _isPremium =
+          result.customerInfo.entitlements.active.containsKey(_entitlement);
       notifyListeners();
-      return _isPremium;
-    } on PurchasesErrorCode catch (e) {
-      if (e == PurchasesErrorCode.purchaseCancelledError) return false;
+      if (!_isPremium) {
+        throw StateError(
+          'Purchase succeeded but entitlement "$_entitlement" is not active',
+        );
+      }
+      return true;
+    } on PlatformException catch (e) {
+      // purchases_flutter lève des PlatformException, pas des
+      // PurchasesErrorCode : il faut passer par PurchasesErrorHelper.
+      final code = PurchasesErrorHelper.getErrorCode(e);
+      debugPrint('[Premium] purchase failed: $code ${e.message}');
+      if (code == PurchasesErrorCode.purchaseCancelledError) return false;
       rethrow;
     }
   }
