@@ -1,8 +1,10 @@
 import 'package:app_links/app_links.dart';
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:pocketbase/pocketbase.dart';
 import 'package:provider/provider.dart';
+import 'package:sentry_flutter/sentry_flutter.dart';
 
 import 'core/config/app_config.dart';
 import 'core/premium/premium_provider.dart';
@@ -30,6 +32,16 @@ import 'features/unlock/domain/usecases/try_unlock_usecase.dart';
 import 'features/unlock/presentation/providers/unlock_provider.dart';
 
 Future<void> main() async {
+  await SentryFlutter.init((options) {
+    options.dsn = AppConfig.sentryDsn;
+    // Pas d'envoi d'événements depuis les builds de debug.
+    options.environment = kReleaseMode ? 'production' : 'debug';
+    options.tracesSampleRate = kReleaseMode ? 0.2 : 0.0;
+    options.beforeSend = (event, hint) => kReleaseMode ? event : null;
+  }, appRunner: _runApp);
+}
+
+Future<void> _runApp() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   await SystemChrome.setPreferredOrientations([
@@ -70,29 +82,31 @@ Future<void> main() async {
   final isUnlocked = IsUnlockedUseCase(unlockRepo);
 
   runApp(
-    MultiProvider(
-      providers: [
-        ChangeNotifierProvider(
-          create: (_) => SurpriseProvider(
-            fetchSurprises: fetchSurprises,
-            createSurprise: createSurprise,
-            joinSurprise: joinSurprise,
-            deleteSurprise: deleteSurprise,
-            updateSurprise: updateSurprise,
-            unlockRepository: unlockRepo,
+    SentryWidget(
+      child: MultiProvider(
+        providers: [
+          ChangeNotifierProvider(
+            create: (_) => SurpriseProvider(
+              fetchSurprises: fetchSurprises,
+              createSurprise: createSurprise,
+              joinSurprise: joinSurprise,
+              deleteSurprise: deleteSurprise,
+              updateSurprise: updateSurprise,
+              unlockRepository: unlockRepo,
+            ),
           ),
-        ),
-        ChangeNotifierProvider(
-          create: (_) => UnlockProvider(
-            tryUnlock: tryUnlock,
-            isUnlocked: isUnlocked,
-            repository: unlockRepo,
+          ChangeNotifierProvider(
+            create: (_) => UnlockProvider(
+              tryUnlock: tryUnlock,
+              isUnlocked: isUnlocked,
+              repository: unlockRepo,
+            ),
           ),
-        ),
-        Provider<UploadImageUseCase>.value(value: uploadImage),
-        ChangeNotifierProvider<PremiumProvider>.value(value: premiumProvider),
-      ],
-      child: const SurpriseMeApp(),
+          Provider<UploadImageUseCase>.value(value: uploadImage),
+          ChangeNotifierProvider<PremiumProvider>.value(value: premiumProvider),
+        ],
+        child: const SurpriseMeApp(),
+      ),
     ),
   );
 }
