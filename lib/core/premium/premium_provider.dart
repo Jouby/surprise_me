@@ -86,8 +86,9 @@ class PremiumProvider extends ChangeNotifier {
         );
       }
       final result = await Purchases.purchase(PurchaseParams.package(package));
-      _isPremium =
-          result.customerInfo.entitlements.active.containsKey(_entitlement);
+      _isPremium = result.customerInfo.entitlements.active.containsKey(
+        _entitlement,
+      );
       notifyListeners();
       if (!_isPremium) {
         throw StateError(
