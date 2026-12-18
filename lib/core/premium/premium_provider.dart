@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
+import 'package:sentry_flutter/sentry_flutter.dart';
 
 import '../utils/error_utils.dart';
 
@@ -30,7 +31,8 @@ class PremiumProvider extends ChangeNotifier {
       await Purchases.setLogLevel(kDebugMode ? LogLevel.debug : LogLevel.error);
       await Purchases.configure(PurchasesConfiguration(apiKey));
       await _refresh();
-    } catch (e) {
+    } catch (e, st) {
+      unawaited(Sentry.captureException(e, stackTrace: st));
       _isLoading = false;
       _error = errorMessageRaw(e);
       notifyListeners();
@@ -67,8 +69,9 @@ class PremiumProvider extends ChangeNotifier {
         _priceString = price;
         notifyListeners();
       }
-    } catch (e) {
+    } catch (e, st) {
       debugPrint('[Premium] getOfferings failed: $e');
+      unawaited(Sentry.captureException(e, stackTrace: st));
     }
   }
 
@@ -96,12 +99,29 @@ class PremiumProvider extends ChangeNotifier {
         );
       }
       return true;
-    } on PlatformException catch (e) {
+    } on PlatformException catch (e, st) {
       // purchases_flutter lève des PlatformException, pas des
       // PurchasesErrorCode : il faut passer par PurchasesErrorHelper.
       final code = PurchasesErrorHelper.getErrorCode(e);
       debugPrint('[Premium] purchase failed: $code ${e.message}');
       if (code == PurchasesErrorCode.purchaseCancelledError) return false;
+      unawaited(
+        Sentry.captureException(
+          e,
+          stackTrace: st,
+          withScope: (scope) async {
+            await scope.setTag('purchases.error_code', code.name);
+            await scope.setContexts('purchases', {
+              'code': e.code,
+              'message': e.message,
+              'details': e.details?.toString(),
+            });
+          },
+        ),
+      );
+      rethrow;
+    } on StateError catch (e, st) {
+      unawaited(Sentry.captureException(e, stackTrace: st));
       rethrow;
     }
   }
