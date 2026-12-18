@@ -1,5 +1,7 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:purchases_flutter/purchases_flutter.dart';
 
 import '../l10n/l10n.dart';
 import '../theme/app_theme.dart';
@@ -41,10 +43,34 @@ class _PaywallSheetState extends State<PaywallSheet> {
       if (!mounted) return;
       if (success) Navigator.pop(context, true);
     } catch (e) {
-      if (mounted) setState(() => _error = errorMessage(e, context));
+      if (mounted) {
+        setState(
+          () => _error = '${errorMessage(e, context)}\n(${_diagnostic(e)})',
+        );
+      }
     } finally {
       if (mounted) setState(() => _loading = false);
     }
+  }
+
+  /// Code de diagnostic court affiché sous le message générique, y compris
+  /// en release, pour pouvoir identifier la cause d'un échec d'achat
+  /// depuis un build TestFlight / Play sans console.
+  String _diagnostic(Object e) {
+    if (e is PlatformException) {
+      final code = PurchasesErrorHelper.getErrorCode(e).name;
+      final details = e.details;
+      final underlying = details is Map
+          ? details['underlyingErrorMessage'] ?? details['readableErrorCode']
+          : null;
+      return [
+        code,
+        e.message,
+        underlying,
+      ].whereType<Object>().where((s) => s.toString().isNotEmpty).join(' · ');
+    }
+    if (e is StateError) return e.message;
+    return e.runtimeType.toString();
   }
 
   Future<void> _restore() async {
