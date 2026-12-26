@@ -10,17 +10,21 @@ A mobile app to create and share surprise boxes. Add text, images, dates, locati
 
 ## Features
 
-- Create surprises with multiple elements (text, image, date, location, word game, puzzle)
+- Create surprises with multiple elements (text, image, date, location, and five mini-games)
 - Share via a unique 6-character code or deep link
 - Unlock elements with a code
-- Customizable theme color per surprise
-- Multi-language support (English, French, Spanish)
+- Pick an emoji and one of 7 colors: they style the whole surprise, whatever the occasion
+- Multi-language support (English, French, Spanish, German, Italian, Brazilian Portuguese)
 
 ## Tech Stack
 
 - Flutter (iOS & Android)
 - PocketBase (backend & file storage)
 - Provider (state management)
+
+## Credits
+
+- [Rethink Sans](https://github.com/hans-thiessen/Rethink-Sans), bundled under the SIL Open Font License (`assets/fonts/OFL.txt`)
 
 ## Getting Started
 

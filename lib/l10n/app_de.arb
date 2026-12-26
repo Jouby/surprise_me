@@ -232,5 +232,56 @@
   "premiumRestore": "Käufe wiederherstellen",
   "premiumRestoreNotFound": "Kein Kauf zum Wiederherstellen gefunden.",
   "premiumLimitReached": "Du hast das kostenlose Limit erreicht (1 Überraschung). Hol dir Premium, um mehr zu erstellen.",
-  "premiumGamesLocked": "Spiele sind nur für Premium-Nutzer verfügbar."
+  "premiumGamesLocked": "Spiele sind nur für Premium-Nutzer verfügbar.",
+  "elementsTotal": "{count, plural, =1{1 Element} other{{count} Elemente}}",
+  "@elementsTotal": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "revealedCount": "{count} von {total} enthüllt",
+  "@revealedCount": {
+    "placeholders": {
+      "count": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "changeEmoji": "Emoji ändern",
+  "chooseEmoji": "Emoji auswählen",
+  "emojiParties": "Feiern",
+  "emojiTravel": "Reisen",
+  "emojiMusic": "Musik",
+  "emojiFood": "Essen",
+  "emojiActivities": "Aktivitäten",
+  "emojiNature": "Natur",
+  "emojiLove": "Liebe",
+  "emojiFamily": "Familie",
+  "colorBlue": "Blau",
+  "colorCoral": "Koralle",
+  "colorTeal": "Petrol",
+  "colorPurple": "Violett",
+  "colorPink": "Pink",
+  "colorGreen": "Grün",
+  "colorBlack": "Schwarz",
+  "colorCurrent": "Aktuelle Farbe",
+  "elementShort": "Element",
+  "duplicate": "Duplizieren",
+  "showAction": "Anzeigen",
+  "hideAction": "Ausblenden",
+  "reveal": "Enthüllen",
+  "revealedTitle": "Enthüllt!",
+  "wellPlaced": "Richtige Stelle",
+  "misplaced": "Falsche Stelle",
+  "validate": "Bestätigen",
+  "eraseLetter": "Löschen",
+  "wordGameInstruction": "Bringe die Buchstaben in die richtige Reihenfolge",
+  "playWordGame": "Wortspiel spielen",
+  "playPuzzle": "Puzzle spielen",
+  "puzzleInstruction": "Verschiebe die Teile, bis das Bild stimmt",
+  "puzzleMovableHint": "Umrandete Teile lassen sich bewegen",
+  "puzzleSolved": "Super! Das Bild ist fertig!",
+  "puzzleFormHint": "Das Bild wird in 9 gemischte Teile zerlegt. Der Spieler muss sie ordnen.",
+  "imageNotFound": "Bild nicht gefunden",
+  "locationHint": "Z. B. Schloss Versailles",
+  "unlockCodeHelper": "Sag ihn, schick ihn per SMS oder verstecke ihn in einem anderen Element."
 }

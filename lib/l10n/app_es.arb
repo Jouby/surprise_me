@@ -344,5 +344,56 @@
   "premiumRestore": "Restaurar compras",
   "premiumRestoreNotFound": "No se encontró ninguna compra para restaurar.",
   "premiumLimitReached": "Has alcanzado el límite gratuito (1 sorpresa). Hazte Premium para crear más.",
-  "premiumGamesLocked": "Los juegos están reservados para usuarios Premium."
+  "premiumGamesLocked": "Los juegos están reservados para usuarios Premium.",
+  "elementsTotal": "{count, plural, =1{1 elemento} other{{count} elementos}}",
+  "@elementsTotal": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "revealedCount": "{count, plural, =1{1 de {total} revelado} other{{count} de {total} revelados}}",
+  "@revealedCount": {
+    "placeholders": {
+      "count": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "changeEmoji": "Cambiar el emoji",
+  "chooseEmoji": "Elegir un emoji",
+  "emojiParties": "Fiestas",
+  "emojiTravel": "Viajes",
+  "emojiMusic": "Música",
+  "emojiFood": "Gastronomía",
+  "emojiActivities": "Actividades",
+  "emojiNature": "Naturaleza",
+  "emojiLove": "Amor",
+  "emojiFamily": "Familia",
+  "colorBlue": "Azul",
+  "colorCoral": "Coral",
+  "colorTeal": "Verde azulado",
+  "colorPurple": "Violeta",
+  "colorPink": "Rosa",
+  "colorGreen": "Verde",
+  "colorBlack": "Negro",
+  "colorCurrent": "Color actual",
+  "elementShort": "Elemento",
+  "duplicate": "Duplicar",
+  "showAction": "Mostrar",
+  "hideAction": "Ocultar",
+  "reveal": "Revelar",
+  "revealedTitle": "¡Revelado!",
+  "wellPlaced": "Bien colocado",
+  "misplaced": "Mal colocado",
+  "validate": "Validar",
+  "eraseLetter": "Borrar",
+  "wordGameInstruction": "Ordena las letras",
+  "playWordGame": "Jugar al anagrama",
+  "playPuzzle": "Jugar al puzle",
+  "puzzleInstruction": "Desliza las piezas para rehacer la imagen",
+  "puzzleMovableHint": "Las piezas con borde se pueden mover",
+  "puzzleSolved": "¡Bravo! ¡Imagen completada!",
+  "puzzleFormHint": "La imagen se cortará en 9 piezas mezcladas. El jugador tendrá que ordenarlas.",
+  "imageNotFound": "Imagen no encontrada",
+  "locationHint": "Ej.: Palacio de Versalles",
+  "unlockCodeHelper": "Dilo en persona, por SMS o escóndelo en otro elemento."
 }

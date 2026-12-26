@@ -232,5 +232,56 @@
   "premiumRestore": "Restaurar compras",
   "premiumRestoreNotFound": "Nenhuma compra encontrada para restaurar.",
   "premiumLimitReached": "Você atingiu o limite gratuito (1 surpresa). Seja Premium para criar mais.",
-  "premiumGamesLocked": "Os jogos estão disponíveis apenas para usuários Premium."
+  "premiumGamesLocked": "Os jogos estão disponíveis apenas para usuários Premium.",
+  "elementsTotal": "{count, plural, =0{0 elementos} =1{1 elemento} other{{count} elementos}}",
+  "@elementsTotal": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "revealedCount": "{count, plural, =0{0 de {total} revelados} =1{1 de {total} revelado} other{{count} de {total} revelados}}",
+  "@revealedCount": {
+    "placeholders": {
+      "count": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "changeEmoji": "Mudar o emoji",
+  "chooseEmoji": "Escolher um emoji",
+  "emojiParties": "Festas",
+  "emojiTravel": "Viagens",
+  "emojiMusic": "Música",
+  "emojiFood": "Gastronomia",
+  "emojiActivities": "Atividades",
+  "emojiNature": "Natureza",
+  "emojiLove": "Amor",
+  "emojiFamily": "Família",
+  "colorBlue": "Azul",
+  "colorCoral": "Coral",
+  "colorTeal": "Verde-azulado",
+  "colorPurple": "Violeta",
+  "colorPink": "Rosa",
+  "colorGreen": "Verde",
+  "colorBlack": "Preto",
+  "colorCurrent": "Cor atual",
+  "elementShort": "Elemento",
+  "duplicate": "Duplicar",
+  "showAction": "Mostrar",
+  "hideAction": "Ocultar",
+  "reveal": "Revelar",
+  "revealedTitle": "Revelado!",
+  "wellPlaced": "Lugar certo",
+  "misplaced": "Lugar errado",
+  "validate": "Validar",
+  "eraseLetter": "Apagar",
+  "wordGameInstruction": "Coloque as letras na ordem certa",
+  "playWordGame": "Jogar com as palavras",
+  "playPuzzle": "Montar o quebra-cabeça",
+  "puzzleInstruction": "Deslize as peças para refazer a imagem",
+  "puzzleMovableHint": "As peças com contorno podem se mover",
+  "puzzleSolved": "Parabéns! Imagem completa!",
+  "puzzleFormHint": "A imagem será cortada em 9 peças embaralhadas. O jogador precisará colocá-las em ordem.",
+  "imageNotFound": "Imagem não encontrada",
+  "locationHint": "Ex.: Palácio de Versalhes",
+  "unlockCodeHelper": "Conte pessoalmente, por SMS, ou esconda em outro elemento."
 }
