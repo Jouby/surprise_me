@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/utils/text_formatters.dart';
+import '../../../../core/widgets/app_layout.dart';
 
 /// Form field used when creating a word-game element.
 /// The creator types the word to guess; it is stored as plain uppercase text.
@@ -39,42 +41,24 @@ class _WordGameFormFieldState extends State<WordGameFormField> {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        TextField(
-          controller: _controller,
-          textCapitalization: TextCapitalization.characters,
-          inputFormatters: [
-            FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z]')),
-            _UpperCaseFormatter(),
-          ],
-          onChanged: widget.onChanged,
-          decoration: InputDecoration(
-            labelText: context.l10n.wordToGuessLabel,
-            hintText: context.l10n.wordToGuessHint,
-            prefixIcon: const Icon(Icons.casino_outlined, size: 20),
-            errorText: widget.errorText,
-          ),
-        ),
-        const SizedBox(height: 6),
-        Text(
-          context.l10n.wordGameHint,
-          style: TextStyle(
-            fontSize: 12,
-            color: AppTheme.textLight,
-            height: 1.4,
-          ),
-        ),
-      ],
+    return LabeledField(
+      label: context.l10n.wordToGuessLabel,
+      helper: context.l10n.wordGameHint,
+      error: widget.errorText,
+      child: TextField(
+        controller: _controller,
+        textCapitalization: TextCapitalization.characters,
+        autocorrect: false,
+        enableSuggestions: false,
+        inputFormatters: [
+          RemoveAccentsFormatter(),
+          FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z]')),
+          UpperCaseTextFormatter(),
+        ],
+        style: AppTheme.section.copyWith(letterSpacing: 2),
+        onChanged: widget.onChanged,
+        decoration: InputDecoration(hintText: context.l10n.wordToGuessHint),
+      ),
     );
   }
-}
-
-class _UpperCaseFormatter extends TextInputFormatter {
-  @override
-  TextEditingValue formatEditUpdate(
-    TextEditingValue old,
-    TextEditingValue value,
-  ) => value.copyWith(text: value.text.toUpperCase());
 }

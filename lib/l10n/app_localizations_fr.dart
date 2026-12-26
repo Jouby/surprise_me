@@ -584,4 +584,145 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get premiumGamesLocked =>
       'Les jeux sont réservés aux utilisateurs Premium.';
+
+  @override
+  String elementsTotal(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count éléments',
+      one: '1 élément',
+      zero: '0 élément',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String revealedCount(int count, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sur $total révélés',
+      one: '1 sur $total révélé',
+      zero: '0 sur $total révélé',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get changeEmoji => 'Changer l\'emoji';
+
+  @override
+  String get chooseEmoji => 'Choisir un emoji';
+
+  @override
+  String get emojiParties => 'Fêtes';
+
+  @override
+  String get emojiTravel => 'Voyages';
+
+  @override
+  String get emojiMusic => 'Musique';
+
+  @override
+  String get emojiFood => 'Gastronomie';
+
+  @override
+  String get emojiActivities => 'Activités';
+
+  @override
+  String get emojiNature => 'Nature';
+
+  @override
+  String get emojiLove => 'Amour';
+
+  @override
+  String get emojiFamily => 'Famille';
+
+  @override
+  String get colorBlue => 'Bleu';
+
+  @override
+  String get colorCoral => 'Corail';
+
+  @override
+  String get colorTeal => 'Sarcelle';
+
+  @override
+  String get colorPurple => 'Violet';
+
+  @override
+  String get colorPink => 'Rose';
+
+  @override
+  String get colorGreen => 'Vert';
+
+  @override
+  String get colorBlack => 'Noir';
+
+  @override
+  String get colorCurrent => 'Couleur actuelle';
+
+  @override
+  String get elementShort => 'Élément';
+
+  @override
+  String get duplicate => 'Dupliquer';
+
+  @override
+  String get showAction => 'Afficher';
+
+  @override
+  String get hideAction => 'Masquer';
+
+  @override
+  String get reveal => 'Révéler';
+
+  @override
+  String get revealedTitle => 'C\'est révélé !';
+
+  @override
+  String get wellPlaced => 'Bien placé';
+
+  @override
+  String get misplaced => 'Mal placé';
+
+  @override
+  String get validate => 'Valider';
+
+  @override
+  String get eraseLetter => 'Effacer';
+
+  @override
+  String get wordGameInstruction => 'Remets les lettres dans le bon ordre';
+
+  @override
+  String get playWordGame => 'Jouer au mot mêlé';
+
+  @override
+  String get playPuzzle => 'Jouer au taquin';
+
+  @override
+  String get puzzleInstruction =>
+      'Fais glisser les pièces pour refaire l\'image';
+
+  @override
+  String get puzzleMovableHint => 'Les pièces entourées peuvent bouger';
+
+  @override
+  String get puzzleSolved => 'Bravo ! Image reconstituée !';
+
+  @override
+  String get puzzleFormHint =>
+      'L\'image sera découpée en 9 pièces mélangées. Le joueur devra les remettre dans le bon ordre.';
+
+  @override
+  String get imageNotFound => 'Image introuvable';
+
+  @override
+  String get locationHint => 'Ex : Château de Versailles';
+
+  @override
+  String get unlockCodeHelper =>
+      'À communiquer à l\'oral, par SMS, ou à cacher dans un autre élément.';
 }

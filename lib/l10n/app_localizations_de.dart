@@ -589,4 +589,137 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get premiumGamesLocked =>
       'Spiele sind nur für Premium-Nutzer verfügbar.';
+
+  @override
+  String elementsTotal(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Elemente',
+      one: '1 Element',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String revealedCount(int count, int total) {
+    return '$count von $total enthüllt';
+  }
+
+  @override
+  String get changeEmoji => 'Emoji ändern';
+
+  @override
+  String get chooseEmoji => 'Emoji auswählen';
+
+  @override
+  String get emojiParties => 'Feiern';
+
+  @override
+  String get emojiTravel => 'Reisen';
+
+  @override
+  String get emojiMusic => 'Musik';
+
+  @override
+  String get emojiFood => 'Essen';
+
+  @override
+  String get emojiActivities => 'Aktivitäten';
+
+  @override
+  String get emojiNature => 'Natur';
+
+  @override
+  String get emojiLove => 'Liebe';
+
+  @override
+  String get emojiFamily => 'Familie';
+
+  @override
+  String get colorBlue => 'Blau';
+
+  @override
+  String get colorCoral => 'Koralle';
+
+  @override
+  String get colorTeal => 'Petrol';
+
+  @override
+  String get colorPurple => 'Violett';
+
+  @override
+  String get colorPink => 'Pink';
+
+  @override
+  String get colorGreen => 'Grün';
+
+  @override
+  String get colorBlack => 'Schwarz';
+
+  @override
+  String get colorCurrent => 'Aktuelle Farbe';
+
+  @override
+  String get elementShort => 'Element';
+
+  @override
+  String get duplicate => 'Duplizieren';
+
+  @override
+  String get showAction => 'Anzeigen';
+
+  @override
+  String get hideAction => 'Ausblenden';
+
+  @override
+  String get reveal => 'Enthüllen';
+
+  @override
+  String get revealedTitle => 'Enthüllt!';
+
+  @override
+  String get wellPlaced => 'Richtige Stelle';
+
+  @override
+  String get misplaced => 'Falsche Stelle';
+
+  @override
+  String get validate => 'Bestätigen';
+
+  @override
+  String get eraseLetter => 'Löschen';
+
+  @override
+  String get wordGameInstruction =>
+      'Bringe die Buchstaben in die richtige Reihenfolge';
+
+  @override
+  String get playWordGame => 'Wortspiel spielen';
+
+  @override
+  String get playPuzzle => 'Puzzle spielen';
+
+  @override
+  String get puzzleInstruction => 'Verschiebe die Teile, bis das Bild stimmt';
+
+  @override
+  String get puzzleMovableHint => 'Umrandete Teile lassen sich bewegen';
+
+  @override
+  String get puzzleSolved => 'Super! Das Bild ist fertig!';
+
+  @override
+  String get puzzleFormHint =>
+      'Das Bild wird in 9 gemischte Teile zerlegt. Der Spieler muss sie ordnen.';
+
+  @override
+  String get imageNotFound => 'Bild nicht gefunden';
+
+  @override
+  String get locationHint => 'Z. B. Schloss Versailles';
+
+  @override
+  String get unlockCodeHelper =>
+      'Sag ihn, schick ihn per SMS oder verstecke ihn in einem anderen Element.';
 }

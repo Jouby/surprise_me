@@ -4,7 +4,9 @@ import 'dart:convert';
 import 'package:material_ui/material_ui.dart';
 import 'package:http/http.dart' as http;
 
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/widgets/app_layout.dart';
 
 class LocationAutocompleteField extends StatefulWidget {
   final String? initialValue;
@@ -78,6 +80,7 @@ class _LocationAutocompleteFieldState extends State<LocationAutocompleteField> {
         uri,
         headers: {'User-Agent': 'SurpriseMe/1.0'},
       );
+      if (!mounted) return;
       if (resp.statusCode == 200) {
         final data = jsonDecode(resp.body) as List<dynamic>;
         setState(() {
@@ -88,7 +91,7 @@ class _LocationAutocompleteFieldState extends State<LocationAutocompleteField> {
     } catch (_) {
       // silently fail — user can still type manually
     } finally {
-      setState(() => _loading = false);
+      if (mounted) setState(() => _loading = false);
     }
   }
 
@@ -108,106 +111,80 @@ class _LocationAutocompleteFieldState extends State<LocationAutocompleteField> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        TextField(
-          controller: _controller,
-          focusNode: _focusNode,
-          onChanged: (v) {
-            _onChanged(v);
-            widget.onSelected(v);
-          },
-          decoration: InputDecoration(
-            labelText: 'Lieu *',
-            hintText: 'Ex : Château de Versailles',
-            errorText: widget.errorText,
-            suffixIcon: _loading
-                ? const Padding(
-                    padding: EdgeInsets.all(14),
-                    child: SizedBox(
-                      width: 16,
-                      height: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    ),
-                  )
-                : const Icon(Icons.place_outlined, size: 18),
+        LabeledField(
+          label: '${context.l10n.elementTypeLocation} *',
+          error: widget.errorText,
+          child: TextField(
+            controller: _controller,
+            focusNode: _focusNode,
+            style: AppTheme.body,
+            onChanged: (v) {
+              _onChanged(v);
+              widget.onSelected(v);
+            },
+            decoration: InputDecoration(
+              hintText: context.l10n.locationHint,
+              suffixIcon: _loading
+                  ? const Padding(
+                      padding: EdgeInsets.all(15),
+                      child: SizedBox.square(
+                        dimension: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ),
+                    )
+                  : const Icon(Icons.place_outlined, size: 21),
+            ),
           ),
         ),
-        if (_showSuggestions)
-          Container(
-            margin: const EdgeInsets.only(top: 4),
-            decoration: BoxDecoration(
-              color: AppTheme.cardBg,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppTheme.divider),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.08),
-                  blurRadius: 12,
-                  offset: const Offset(0, 4),
-                ),
+        if (_showSuggestions) ...[
+          const SizedBox(height: 8),
+          Material(
+            color: AppTheme.grey,
+            borderRadius: BorderRadius.circular(AppTheme.radiusField),
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              children: [
+                for (final place in _suggestions) _buildSuggestion(place),
               ],
             ),
-            child: ListView.separated(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              padding: EdgeInsets.zero,
-              itemCount: _suggestions.length,
-              separatorBuilder: (_, __) =>
-                  Divider(height: 1, color: AppTheme.divider),
-              itemBuilder: (_, i) {
-                final place = _suggestions[i];
-                return InkWell(
-                  onTap: () => _select(place),
-                  borderRadius: BorderRadius.circular(12),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 12,
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.place_outlined,
-                          size: 16,
-                          color: AppTheme.primaryLight,
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                place.name,
-                                style: const TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppTheme.textDark,
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              if (place.address.isNotEmpty) ...[
-                                const SizedBox(height: 2),
-                                Text(
-                                  place.address,
-                                  style: const TextStyle(
-                                    fontSize: 11,
-                                    color: AppTheme.textLight,
-                                  ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ],
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                );
-              },
-            ),
           ),
+        ],
       ],
+    );
+  }
+
+  Widget _buildSuggestion(_Place place) {
+    return InkWell(
+      onTap: () => _select(place),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
+        child: Row(
+          children: [
+            const Icon(Icons.place_outlined, size: 20),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    place.name,
+                    style: AppTheme.section.copyWith(fontSize: 15),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  if (place.address.isNotEmpty)
+                    Text(
+                      place.address,
+                      style: AppTheme.hint,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

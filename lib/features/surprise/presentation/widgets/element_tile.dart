@@ -1,22 +1,21 @@
-import 'dart:ui';
-
 import 'package:material_ui/material_ui.dart';
 
-import '../../domain/entities/surprise_element.dart';
-import '../../../../core/theme/app_theme.dart';
 import '../../../../core/l10n/l10n.dart';
-import '../../../../features/word_game/presentation/widgets/word_game_tile.dart';
-import '../../../../features/puzzle_game/presentation/widgets/puzzle_game_tile.dart';
-import '../../../../features/motus_game/presentation/widgets/motus_game_tile.dart';
-import '../../../../features/scratch_game/presentation/widgets/scratch_game_tile.dart';
-import '../../../../features/code_game/presentation/widgets/code_game_tile.dart';
-import 'surprise_form_widgets.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/color_utils.dart';
+import '../../../../core/widgets/emoji_art.dart';
+import '../../domain/entities/surprise_element.dart';
+import 'element_type_ui.dart';
+import 'game_tile_body.dart';
 
+/// Carte d'un élément sur la page d'une surprise : blanche quand il est
+/// révélé, couverte du motif emoji tant qu'il est verrouillé.
 class ElementTile extends StatelessWidget {
   final SurpriseElement element;
   final bool isUnlocked;
   final bool ownerMode;
-  final Color themeColor;
+  final String emoji;
+  final SurpriseColors colors;
 
   /// Appelé automatiquement quand un jeu est résolu, pour débloquer l'élément.
   final VoidCallback? onGameSolved;
@@ -25,274 +24,215 @@ class ElementTile extends StatelessWidget {
     super.key,
     required this.element,
     required this.isUnlocked,
+    required this.emoji,
+    required this.colors,
     this.ownerMode = false,
-    this.themeColor = AppTheme.primaryLight,
     this.onGameSolved,
   });
 
-  bool get _revealed => isUnlocked || ownerMode;
+  @override
+  Widget build(BuildContext context) {
+    final revealed = isUnlocked || ownerMode;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(AppTheme.radiusCard),
+        child: revealed ? _buildRevealed() : _buildLocked(context),
+      ),
+    );
+  }
+
+  Widget _buildRevealed() {
+    return Container(
+      width: double.infinity,
+      color: AppTheme.white,
+      padding: const EdgeInsets.fromLTRB(18, 14, 18, 18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(child: ElementHeading(element, color: colors.text)),
+              if (ownerMode) ...[
+                const SizedBox(width: 8),
+                _UnlockCodeBadge(code: element.unlockCode),
+              ],
+            ],
+          ),
+          const SizedBox(height: 6),
+          if (element.type.isGame && !ownerMode)
+            GameTileBody(
+              element: element,
+              emoji: emoji,
+              colors: colors,
+              onSolved: onGameSolved,
+            )
+          else
+            ElementContent(element),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildLocked(BuildContext context) {
+    return Semantics(
+      container: true,
+      label: '${element.label}. ${context.l10n.enterCodeToReveal}',
+      excludeSemantics: true,
+      child: ColoredBox(
+        color: colors.dark,
+        child: Stack(
+          children: [
+            Positioned.fill(child: EmojiMotif(emoji)),
+            Container(
+              constraints: const BoxConstraints(minHeight: 92),
+              alignment: Alignment.centerLeft,
+              padding: const EdgeInsets.all(14),
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 11,
+                ),
+                decoration: BoxDecoration(
+                  color: AppTheme.white,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.lock_outline_rounded, size: 18),
+                    const SizedBox(width: 9),
+                    Flexible(
+                      child: Text(
+                        element.label,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTheme.section,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Icône du type et titre de l'élément, dans la couleur de la surprise.
+class ElementHeading extends StatelessWidget {
+  final SurpriseElement element;
+  final Color color;
+
+  const ElementHeading(this.element, {super.key, required this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Icon(element.type.icon, size: 18, color: color),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            element.label,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: AppTheme.section.copyWith(fontSize: 15, color: color),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Contenu révélé d'un élément. Pour un jeu, c'est sa solution : à n'afficher
+/// qu'au créateur ou à un joueur qui l'a résolu.
+class ElementContent extends StatelessWidget {
+  final SurpriseElement element;
+  final bool showGameName;
+
+  const ElementContent(this.element, {super.key, this.showGameName = true});
+
+  @override
+  Widget build(BuildContext context) {
+    final gameName = element.type.isGame && showGameName
+        ? element.type.label(context)
+        : null;
+    final style = element.type == ElementType.text
+        ? AppTheme.section.copyWith(fontSize: 18, height: 1.35)
+        : AppTheme.section.copyWith(fontSize: 20);
+
+    if (element.hasImageContent) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (gameName != null) ...[
+            Text(gameName, style: style),
+            const SizedBox(height: 8),
+          ],
+          RemotePicture(element.content),
+        ],
+      );
+    }
+    return Text(
+      gameName != null ? '$gameName : ${element.content}' : element.content,
+      style: style,
+    );
+  }
+}
+
+/// Image distante, avec un repère si elle ne peut pas être chargée.
+class RemotePicture extends StatelessWidget {
+  final String url;
+  final double height;
+
+  const RemotePicture(this.url, {super.key, this.height = 200});
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(14),
+      child: Image.network(
+        url,
+        height: height,
+        width: double.infinity,
+        fit: BoxFit.cover,
+        loadingBuilder: (_, child, progress) => progress == null
+            ? child
+            : Container(
+                height: height,
+                color: AppTheme.grey,
+                alignment: Alignment.center,
+                child: const CircularProgressIndicator(strokeWidth: 2.5),
+              ),
+        errorBuilder: (context, _, __) =>
+            SizedBox(height: height, child: const MissingPicture()),
+      ),
+    );
+  }
+}
+
+class MissingPicture extends StatelessWidget {
+  const MissingPicture({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-      decoration: BoxDecoration(
-        color: AppTheme.cardBg,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: _revealed
-              ? themeColor.withValues(alpha: 0.4)
-              : AppTheme.divider,
-          width: _revealed ? 1.5 : 1,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: themeColor.withValues(alpha: _revealed ? 0.08 : 0.04),
-            blurRadius: 16,
-            offset: const Offset(0, 3),
-          ),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(18),
-        child: Stack(
-          children: [
-            _buildContent(context),
-            if (!_revealed) _buildBlurOverlay(context),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildContent(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [_buildHeader(context), _buildBody(context)],
-    );
-  }
-
-  Widget _buildHeader(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
-      child: Row(
+      color: AppTheme.grey,
+      alignment: Alignment.center,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            padding: const EdgeInsets.all(6),
-            decoration: BoxDecoration(
-              color: _revealed
-                  ? themeColor.withValues(alpha: 0.12)
-                  : AppTheme.surface,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Icon(
-              element.type.icon,
-              size: 16,
-              color: _revealed ? themeColor : AppTheme.textLight,
-            ),
+          const Icon(
+            Icons.broken_image_outlined,
+            size: 32,
+            color: AppTheme.muted,
           ),
-          const SizedBox(width: 8),
-          Flexible(
-            child: Text(
-              element.label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                color: _revealed ? themeColor : AppTheme.textLight,
-                fontSize: 12,
-                letterSpacing: 0.8,
-              ),
-            ),
-          ),
-          const SizedBox(width: 8),
-          if (ownerMode)
-            _UnlockCodeBadge(code: element.unlockCode, themeColor: themeColor)
-          else if (isUnlocked)
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-              decoration: BoxDecoration(
-                color: themeColor.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.lock_open_rounded, size: 11, color: themeColor),
-                  const SizedBox(width: 3),
-                  Text(
-                    context.l10n.unlocked,
-                    style: TextStyle(
-                      fontSize: 10,
-                      color: themeColor,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
-              ),
-            ),
+          const SizedBox(height: 8),
+          Text(context.l10n.imageNotFound, style: AppTheme.hint),
         ],
-      ),
-    );
-  }
-
-  Widget _buildBody(BuildContext context) {
-    if (element.type == ElementType.image) {
-      return Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(12),
-          child: Image.network(
-            element.content,
-            height: 180,
-            width: double.infinity,
-            fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) => Container(
-              height: 180,
-              color: AppTheme.surface,
-              child: const Center(
-                child: Icon(
-                  Icons.image_outlined,
-                  color: AppTheme.textLight,
-                  size: 40,
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
-    }
-
-    if (element.type == ElementType.date) {
-      return Padding(
-        padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
-        child: Text(
-          element.content,
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-            color: AppTheme.textDark,
-            fontSize: 16,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-      );
-    }
-
-    if (element.type == ElementType.location) {
-      return Padding(
-        padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(Icons.place_outlined, size: 18, color: themeColor),
-            const SizedBox(width: 6),
-            Expanded(
-              child: Text(
-                element.content,
-                style: Theme.of(context).textTheme.bodyLarge
-                    ?.copyWith(color: AppTheme.textDark, fontSize: 15),
-              ),
-            ),
-          ],
-        ),
-      );
-    }
-
-    if (element.type == ElementType.puzzle) {
-      return PuzzleGameTile(
-        imageUrl: element.content,
-        themeColor: themeColor,
-        onSolved: onGameSolved,
-      );
-    }
-
-    if (element.type == ElementType.wordGame) {
-      return WordGameTile(
-        word: element.content,
-        themeColor: themeColor,
-        onSolved: onGameSolved,
-      );
-    }
-
-    if (element.type == ElementType.motusGame) {
-      return MotusGameTile(
-        elementId: element.id,
-        word: element.content,
-        themeColor: themeColor,
-        onSolved: onGameSolved,
-      );
-    }
-
-    if (element.type == ElementType.scratchGame) {
-      return ScratchGameTile(
-        elementId: element.id,
-        content: element.content,
-        themeColor: themeColor,
-        onSolved: onGameSolved,
-      );
-    }
-
-    if (element.type == ElementType.codeGame) {
-      return CodeGameTile(
-        elementId: element.id,
-        code: element.content,
-        themeColor: themeColor,
-        onSolved: onGameSolved,
-      );
-    }
-
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
-      child: Text(
-        element.content,
-        style: Theme.of(context).textTheme.bodyLarge
-            ?.copyWith(color: AppTheme.textMid, fontSize: 14.5, height: 1.6),
-      ),
-    );
-  }
-
-  Widget _buildBlurOverlay(BuildContext context) {
-    return Positioned.fill(
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(18),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-          child: Container(
-            color: AppTheme.blurOverlay.withValues(alpha: 0.75),
-            child: Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: AppTheme.cardBg,
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: themeColor.withValues(alpha: 0.15),
-                          blurRadius: 12,
-                        ),
-                      ],
-                    ),
-                    child: Icon(
-                      Icons.lock_outline_rounded,
-                      size: 22,
-                      color: themeColor,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    context.l10n.enterCodeToReveal,
-                    style: TextStyle(
-                      color: themeColor,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
       ),
     );
   }
@@ -302,8 +242,7 @@ class ElementTile extends StatelessWidget {
 
 class _UnlockCodeBadge extends StatefulWidget {
   final String code;
-  final Color themeColor;
-  const _UnlockCodeBadge({required this.code, required this.themeColor});
+  const _UnlockCodeBadge({required this.code});
 
   @override
   State<_UnlockCodeBadge> createState() => _UnlockCodeBadgeState();
@@ -314,36 +253,42 @@ class _UnlockCodeBadgeState extends State<_UnlockCodeBadge> {
 
   @override
   Widget build(BuildContext context) {
-    final c = widget.themeColor;
-    return GestureDetector(
-      onTap: () => setState(() => _visible = !_visible),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-        decoration: BoxDecoration(
-          color: _visible ? c.withValues(alpha: 0.12) : AppTheme.surface,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: _visible ? c : AppTheme.divider),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              _visible ? Icons.key_rounded : Icons.key_off_rounded,
-              size: 11,
-              color: _visible ? c : AppTheme.textLight,
+    final foreground = _visible ? AppTheme.white : AppTheme.ink;
+    return Semantics(
+      button: true,
+      label: _visible
+          ? context.l10n.codeLabel(widget.code)
+          : context.l10n.showAction,
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => setState(() => _visible = !_visible),
+        child: Padding(
+          // Agrandit la zone tactile sans changer le dessin.
+          padding: const EdgeInsets.symmetric(vertical: 5),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+            decoration: BoxDecoration(
+              color: _visible ? AppTheme.ink : AppTheme.grey,
+              borderRadius: BorderRadius.circular(14),
             ),
-            const SizedBox(width: 4),
-            Text(
-              _visible ? widget.code : '••••••',
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-                letterSpacing: _visible ? 1.5 : 2,
-                color: _visible ? c : AppTheme.textLight,
-              ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.key_rounded, size: 14, color: foreground),
+                const SizedBox(width: 6),
+                Text(
+                  _visible ? widget.code : '••••••',
+                  style: AppTheme.section.copyWith(
+                    fontSize: 14,
+                    letterSpacing: 1,
+                    color: foreground,
+                  ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );

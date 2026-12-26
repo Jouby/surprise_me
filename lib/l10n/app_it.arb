@@ -232,5 +232,56 @@
   "premiumRestore": "Ripristina acquisti",
   "premiumRestoreNotFound": "Nessun acquisto da ripristinare.",
   "premiumLimitReached": "Hai raggiunto il limite gratuito (1 sorpresa). Passa a Premium per crearne altre.",
-  "premiumGamesLocked": "I giochi sono disponibili solo per gli utenti Premium."
+  "premiumGamesLocked": "I giochi sono disponibili solo per gli utenti Premium.",
+  "elementsTotal": "{count, plural, =1{1 elemento} other{{count} elementi}}",
+  "@elementsTotal": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "revealedCount": "{count, plural, =1{1 di {total} rivelato} other{{count} di {total} rivelati}}",
+  "@revealedCount": {
+    "placeholders": {
+      "count": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "changeEmoji": "Cambia l'emoji",
+  "chooseEmoji": "Scegli un emoji",
+  "emojiParties": "Feste",
+  "emojiTravel": "Viaggi",
+  "emojiMusic": "Musica",
+  "emojiFood": "Gastronomia",
+  "emojiActivities": "Attività",
+  "emojiNature": "Natura",
+  "emojiLove": "Amore",
+  "emojiFamily": "Famiglia",
+  "colorBlue": "Blu",
+  "colorCoral": "Corallo",
+  "colorTeal": "Ottanio",
+  "colorPurple": "Viola",
+  "colorPink": "Rosa",
+  "colorGreen": "Verde",
+  "colorBlack": "Nero",
+  "colorCurrent": "Colore attuale",
+  "elementShort": "Elemento",
+  "duplicate": "Duplica",
+  "showAction": "Mostra",
+  "hideAction": "Nascondi",
+  "reveal": "Rivela",
+  "revealedTitle": "Rivelato!",
+  "wellPlaced": "Posto giusto",
+  "misplaced": "Posto sbagliato",
+  "validate": "Conferma",
+  "eraseLetter": "Cancella",
+  "wordGameInstruction": "Rimetti le lettere nell'ordine giusto",
+  "playWordGame": "Gioca con le parole",
+  "playPuzzle": "Gioca al puzzle",
+  "puzzleInstruction": "Fai scorrere i pezzi per ricomporre l'immagine",
+  "puzzleMovableHint": "I pezzi con il bordo si possono muovere",
+  "puzzleSolved": "Bravo! Immagine ricomposta!",
+  "puzzleFormHint": "L'immagine sarà divisa in 9 pezzi mescolati. Il giocatore dovrà rimetterli in ordine.",
+  "imageNotFound": "Immagine non trovata",
+  "locationHint": "Es.: Reggia di Versailles",
+  "unlockCodeHelper": "Da dire a voce, via SMS o da nascondere in un altro elemento."
 }

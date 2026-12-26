@@ -1122,6 +1122,246 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Les jeux sont réservés aux utilisateurs Premium.'**
   String get premiumGamesLocked;
+
+  /// No description provided for @elementsTotal.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{0 élément} =1{1 élément} other{{count} éléments}}'**
+  String elementsTotal(int count);
+
+  /// No description provided for @revealedCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{0 sur {total} révélé} =1{1 sur {total} révélé} other{{count} sur {total} révélés}}'**
+  String revealedCount(int count, int total);
+
+  /// No description provided for @changeEmoji.
+  ///
+  /// In fr, this message translates to:
+  /// **'Changer l\'emoji'**
+  String get changeEmoji;
+
+  /// No description provided for @chooseEmoji.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir un emoji'**
+  String get chooseEmoji;
+
+  /// No description provided for @emojiParties.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fêtes'**
+  String get emojiParties;
+
+  /// No description provided for @emojiTravel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voyages'**
+  String get emojiTravel;
+
+  /// No description provided for @emojiMusic.
+  ///
+  /// In fr, this message translates to:
+  /// **'Musique'**
+  String get emojiMusic;
+
+  /// No description provided for @emojiFood.
+  ///
+  /// In fr, this message translates to:
+  /// **'Gastronomie'**
+  String get emojiFood;
+
+  /// No description provided for @emojiActivities.
+  ///
+  /// In fr, this message translates to:
+  /// **'Activités'**
+  String get emojiActivities;
+
+  /// No description provided for @emojiNature.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nature'**
+  String get emojiNature;
+
+  /// No description provided for @emojiLove.
+  ///
+  /// In fr, this message translates to:
+  /// **'Amour'**
+  String get emojiLove;
+
+  /// No description provided for @emojiFamily.
+  ///
+  /// In fr, this message translates to:
+  /// **'Famille'**
+  String get emojiFamily;
+
+  /// No description provided for @colorBlue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bleu'**
+  String get colorBlue;
+
+  /// No description provided for @colorCoral.
+  ///
+  /// In fr, this message translates to:
+  /// **'Corail'**
+  String get colorCoral;
+
+  /// No description provided for @colorTeal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sarcelle'**
+  String get colorTeal;
+
+  /// No description provided for @colorPurple.
+  ///
+  /// In fr, this message translates to:
+  /// **'Violet'**
+  String get colorPurple;
+
+  /// No description provided for @colorPink.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rose'**
+  String get colorPink;
+
+  /// No description provided for @colorGreen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vert'**
+  String get colorGreen;
+
+  /// No description provided for @colorBlack.
+  ///
+  /// In fr, this message translates to:
+  /// **'Noir'**
+  String get colorBlack;
+
+  /// No description provided for @colorCurrent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Couleur actuelle'**
+  String get colorCurrent;
+
+  /// No description provided for @elementShort.
+  ///
+  /// In fr, this message translates to:
+  /// **'Élément'**
+  String get elementShort;
+
+  /// No description provided for @duplicate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dupliquer'**
+  String get duplicate;
+
+  /// No description provided for @showAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Afficher'**
+  String get showAction;
+
+  /// No description provided for @hideAction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Masquer'**
+  String get hideAction;
+
+  /// No description provided for @reveal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Révéler'**
+  String get reveal;
+
+  /// No description provided for @revealedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'C\'est révélé !'**
+  String get revealedTitle;
+
+  /// No description provided for @wellPlaced.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bien placé'**
+  String get wellPlaced;
+
+  /// No description provided for @misplaced.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mal placé'**
+  String get misplaced;
+
+  /// No description provided for @validate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Valider'**
+  String get validate;
+
+  /// No description provided for @eraseLetter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Effacer'**
+  String get eraseLetter;
+
+  /// No description provided for @wordGameInstruction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remets les lettres dans le bon ordre'**
+  String get wordGameInstruction;
+
+  /// No description provided for @playWordGame.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jouer au mot mêlé'**
+  String get playWordGame;
+
+  /// No description provided for @playPuzzle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Jouer au taquin'**
+  String get playPuzzle;
+
+  /// No description provided for @puzzleInstruction.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fais glisser les pièces pour refaire l\'image'**
+  String get puzzleInstruction;
+
+  /// No description provided for @puzzleMovableHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les pièces entourées peuvent bouger'**
+  String get puzzleMovableHint;
+
+  /// No description provided for @puzzleSolved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bravo ! Image reconstituée !'**
+  String get puzzleSolved;
+
+  /// No description provided for @puzzleFormHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'image sera découpée en 9 pièces mélangées. Le joueur devra les remettre dans le bon ordre.'**
+  String get puzzleFormHint;
+
+  /// No description provided for @imageNotFound.
+  ///
+  /// In fr, this message translates to:
+  /// **'Image introuvable'**
+  String get imageNotFound;
+
+  /// No description provided for @locationHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ex : Château de Versailles'**
+  String get locationHint;
+
+  /// No description provided for @unlockCodeHelper.
+  ///
+  /// In fr, this message translates to:
+  /// **'À communiquer à l\'oral, par SMS, ou à cacher dans un autre élément.'**
+  String get unlockCodeHelper;
 }
 
 class _AppLocalizationsDelegate

@@ -344,5 +344,56 @@
   "premiumRestore": "Restore purchases",
   "premiumRestoreNotFound": "No purchase found to restore.",
   "premiumLimitReached": "You've reached the free limit (1 surprise). Go Premium to create more.",
-  "premiumGamesLocked": "Games are available to Premium users only."
+  "premiumGamesLocked": "Games are available to Premium users only.",
+  "elementsTotal": "{count, plural, =1{1 item} other{{count} items}}",
+  "@elementsTotal": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "revealedCount": "{count} of {total} revealed",
+  "@revealedCount": {
+    "placeholders": {
+      "count": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "changeEmoji": "Change emoji",
+  "chooseEmoji": "Choose an emoji",
+  "emojiParties": "Parties",
+  "emojiTravel": "Travel",
+  "emojiMusic": "Music",
+  "emojiFood": "Food",
+  "emojiActivities": "Activities",
+  "emojiNature": "Nature",
+  "emojiLove": "Love",
+  "emojiFamily": "Family",
+  "colorBlue": "Blue",
+  "colorCoral": "Coral",
+  "colorTeal": "Teal",
+  "colorPurple": "Purple",
+  "colorPink": "Pink",
+  "colorGreen": "Green",
+  "colorBlack": "Black",
+  "colorCurrent": "Current color",
+  "elementShort": "Item",
+  "duplicate": "Duplicate",
+  "showAction": "Show",
+  "hideAction": "Hide",
+  "reveal": "Reveal",
+  "revealedTitle": "It's revealed!",
+  "wellPlaced": "Right spot",
+  "misplaced": "Wrong spot",
+  "validate": "Submit",
+  "eraseLetter": "Erase",
+  "wordGameInstruction": "Put the letters in the right order",
+  "playWordGame": "Play the word game",
+  "playPuzzle": "Play the puzzle",
+  "puzzleInstruction": "Slide the pieces to rebuild the picture",
+  "puzzleMovableHint": "Outlined pieces can move",
+  "puzzleSolved": "Well done! Picture rebuilt!",
+  "puzzleFormHint": "The picture will be cut into 9 shuffled pieces. The player must put them back in order.",
+  "imageNotFound": "Picture not found",
+  "locationHint": "E.g. Palace of Versailles",
+  "unlockCodeHelper": "Share it aloud, by text, or hide it in another item."
 }

@@ -1,28 +1,33 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/theme/app_theme.dart';
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../../../core/utils/color_utils.dart';
+import '../../../../core/widgets/emoji_art.dart';
+import '../../../../core/widgets/game_layout.dart';
+import '../../../surprise/presentation/widgets/element_tile.dart';
+import '../../../surprise/presentation/widgets/element_type_ui.dart';
 
-/// Écran plein écran du jeu Gratte-moi.
+/// Jeu Gratte-moi en plein écran.
 /// [content] est soit un texte libre, soit une URL d'image (commence par http).
-/// Retourne `true` via [Navigator.pop] quand le grattage est terminé.
+/// Retourne `true` quand le grattage est terminé.
 class ScratchGameScreen extends StatefulWidget {
   final String content;
+  final String emoji;
   final Color themeColor;
 
   const ScratchGameScreen({
     super.key,
     required this.content,
+    required this.emoji,
     required this.themeColor,
   });
 
-  static bool isImageContent(String content) =>
-      content.startsWith('http://') || content.startsWith('https://');
-
-  /// Seuil de surface grattée pour déclencher la révélation complète (60 %).
+  /// Part de la surface à gratter pour tout révéler.
   static const double revealThreshold = 0.95;
 
   @override
@@ -31,441 +36,283 @@ class ScratchGameScreen extends StatefulWidget {
 
 class _ScratchGameScreenState extends State<ScratchGameScreen>
     with SingleTickerProviderStateMixin {
-  final List<Offset> _points = [];
-  static const double _brushRadius = 28.0;
+  static const double _brushRadius = 32;
   static const int _gridRes = 50;
 
-  bool _fullyRevealed = false;
-  bool _poppingScheduled = false;
+  late final SurpriseColors _colors;
+  late final AnimationController _reveal;
 
-  late AnimationController _revealCtrl;
-  late Animation<double> _revealAnim;
-
-  Size _canvasSize = Size.zero;
+  /// Un trait par geste, pour que le grattage reste continu même rapide.
+  final List<List<Offset>> _strokes = [];
   final Set<int> _scratchedCells = {};
+  int _version = 0;
+  bool _done = false;
+  Size _area = Size.zero;
 
-  // Image préchargée si le contenu est une URL.
-  ui.Image? _networkImage;
-  bool _imageError = false;
+  double get _ratio => _scratchedCells.length / (_gridRes * _gridRes);
 
   @override
   void initState() {
     super.initState();
-    _revealCtrl = AnimationController(
+    _colors = SurpriseColors(widget.themeColor);
+    _reveal = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 600),
+      duration: const Duration(milliseconds: 500),
     );
-    _revealAnim = CurvedAnimation(parent: _revealCtrl, curve: Curves.easeOut);
-
-    if (ScratchGameScreen.isImageContent(widget.content)) {
-      _loadNetworkImage();
-    }
   }
 
   @override
   void dispose() {
-    _revealCtrl.dispose();
-    _networkImage?.dispose();
+    _reveal.dispose();
     super.dispose();
   }
 
-  // ── Chargement image ──────────────────────────────────────────────────────
+  // ── Grattage ──────────────────────────────────────────────────────────────
 
-  void _loadNetworkImage() {
-    final stream = NetworkImage(widget.content)
-        .resolve(ImageConfiguration.empty);
-    stream.addListener(
-      ImageStreamListener(
-        (info, _) {
-          if (!mounted) return;
-          setState(() => _networkImage = info.image);
-        },
-        onError: (_, __) {
-          if (!mounted) return;
-          setState(() => _imageError = true);
-        },
-      ),
-    );
-  }
-
-  // ── Gestion du toucher ────────────────────────────────────────────────────
-
-  void _handlePanStart(DragStartDetails d) {
-    if (_fullyRevealed) return;
+  void _start(DragStartDetails d) {
+    if (_done) return;
     setState(() {
-      _points.add(d.localPosition);
-      _trackCell(d.localPosition);
+      _strokes.add([d.localPosition]);
+      _markCells(d.localPosition);
+      _version++;
     });
   }
 
-  void _handlePanUpdate(DragUpdateDetails d) {
-    if (_fullyRevealed) return;
+  void _move(DragUpdateDetails d) {
+    if (_done || _strokes.isEmpty) return;
+    final from = _strokes.last.last;
+    final to = d.localPosition;
+    final steps = math.max(1, ((to - from).distance / _brushRadius).ceil());
     setState(() {
-      _points.add(d.localPosition);
-      _trackCell(d.localPosition);
+      for (var i = 1; i <= steps; i++) {
+        _markCells(Offset.lerp(from, to, i / steps)!);
+      }
+      _strokes.last.add(to);
+      _version++;
     });
-    _checkThreshold();
+    if (_ratio >= ScratchGameScreen.revealThreshold) {
+      HapticFeedback.mediumImpact();
+      setState(() => _done = true);
+      _reveal.forward();
+    }
   }
 
-  void _trackCell(Offset pos) {
-    if (_canvasSize == Size.zero) return;
-    final cellW = _canvasSize.width / _gridRes;
-    final cellH = _canvasSize.height / _gridRes;
-    final col = (pos.dx / cellW).floor().clamp(0, _gridRes - 1);
-    final row = (pos.dy / cellH).floor().clamp(0, _gridRes - 1);
+  void _markCells(Offset pos) {
+    if (_area.isEmpty) return;
+    final cellW = _area.width / _gridRes;
+    final cellH = _area.height / _gridRes;
+    final col = (pos.dx / cellW).floor();
+    final row = (pos.dy / cellH).floor();
     final radiusCols = (_brushRadius / cellW).ceil();
     final radiusRows = (_brushRadius / cellH).ceil();
-    for (int dr = -radiusRows; dr <= radiusRows; dr++) {
-      for (int dc = -radiusCols; dc <= radiusCols; dc++) {
-        final r = (row + dr).clamp(0, _gridRes - 1);
-        final c = (col + dc).clamp(0, _gridRes - 1);
-        _scratchedCells.add(r * _gridRes + c);
+    for (var r = row - radiusRows; r <= row + radiusRows; r++) {
+      if (r < 0 || r >= _gridRes) continue;
+      for (var c = col - radiusCols; c <= col + radiusCols; c++) {
+        if (c >= 0 && c < _gridRes) _scratchedCells.add(r * _gridRes + c);
       }
     }
   }
 
-  void _checkThreshold() {
-    if (_fullyRevealed || _poppingScheduled) return;
-    final ratio = _scratchedCells.length / (_gridRes * _gridRes);
-    if (ratio >= ScratchGameScreen.revealThreshold) {
-      setState(() => _fullyRevealed = true);
-      _revealCtrl.forward();
-    }
+  void _restart() {
+    setState(() {
+      _strokes.clear();
+      _scratchedCells.clear();
+      _version++;
+    });
   }
 
   // ── Build ─────────────────────────────────────────────────────────────────
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppTheme.surface,
-      appBar: AppBar(
-        backgroundColor: AppTheme.surface,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.close_rounded),
-          color: AppTheme.textDark,
-          onPressed: () => Navigator.pop(context, false),
-        ),
-        title: Text(
-          context.l10n.elementTypeScratch,
-          style: Theme.of(context).textTheme.titleMedium
-              ?.copyWith(fontWeight: FontWeight.w700, color: AppTheme.textDark),
-        ),
-        centerTitle: true,
-      ),
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const Spacer(),
-              _buildHint(),
-              const SizedBox(height: 16),
-              _buildScratchArea(),
-              const SizedBox(height: 20),
-              _buildProgress(),
-              const Spacer(),
-              if (_fullyRevealed) _buildReturnButton(context),
-              if (_fullyRevealed) const SizedBox(height: 16),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  // ── Texte d'invite ────────────────────────────────────────────────────────
-
-  Widget _buildHint() {
-    return AnimatedOpacity(
-      opacity: _fullyRevealed ? 0 : 1,
-      duration: const Duration(milliseconds: 300),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(Icons.touch_app_rounded, size: 16, color: AppTheme.textLight),
-          const SizedBox(width: 6),
-          Text(
-            context.l10n.scratchHint,
-            style: TextStyle(fontSize: 14, color: AppTheme.textLight),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // ── Zone de grattage ──────────────────────────────────────────────────────
-
-  Widget _buildScratchArea() {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final width = constraints.maxWidth;
-        final height = ScratchGameScreen.isImageContent(widget.content)
-            ? width * 0.75
-            : 200.0;
-
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (_canvasSize != Size(width, height)) {
-            setState(() => _canvasSize = Size(width, height));
-          }
-        });
-
-        return ClipRRect(
-          borderRadius: BorderRadius.circular(20),
-          child: SizedBox(
-            width: width,
-            height: height,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                _buildRevealedContent(width, height),
-                if (!_fullyRevealed)
-                  GestureDetector(
-                    onPanStart: _handlePanStart,
-                    onPanUpdate: _handlePanUpdate,
-                    child: CustomPaint(
-                      painter: _ScratchPainter(
-                        points: List.unmodifiable(_points),
-                        brushRadius: _brushRadius,
-                      ),
-                      size: Size(width, height),
-                    ),
-                  ),
-                if (_fullyRevealed)
-                  AnimatedBuilder(
-                    animation: _revealAnim,
-                    builder: (_, __) => IgnorePointer(
-                      child: Opacity(
-                        opacity: (1 - _revealAnim.value).clamp(0.0, 1.0),
-                        child: CustomPaint(
-                          painter: _ScratchPainter(
-                            points: const [],
-                            brushRadius: 0,
-                            fullyOpaque: true,
-                          ),
-                          size: Size(width, height),
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _buildRevealedContent(double width, double height) {
-    final isImage = ScratchGameScreen.isImageContent(widget.content);
-
-    if (isImage) {
-      if (_imageError) {
-        return _buildImageErrorPlaceholder();
-      }
-      if (_networkImage == null) {
-        return Container(
-          color: widget.themeColor.withValues(alpha: 0.08),
-          child: Center(
-            child: CircularProgressIndicator(
-              color: widget.themeColor,
-              strokeWidth: 2,
-            ),
-          ),
-        );
-      }
-      return Image.network(
-        widget.content,
-        width: width,
-        height: height,
-        fit: BoxFit.cover,
-        errorBuilder: (_, __, ___) => _buildImageErrorPlaceholder(),
-      );
-    }
-
-    return Container(
-      decoration: BoxDecoration(
-        color: widget.themeColor.withValues(alpha: 0.08),
-        border: Border.all(
-          color: widget.themeColor.withValues(alpha: 0.2),
-          width: 1.5,
-        ),
-      ),
-      alignment: Alignment.center,
-      padding: const EdgeInsets.all(24),
-      child: Text(
-        widget.content,
-        textAlign: TextAlign.center,
-        style: TextStyle(
-          fontSize: 20,
-          fontWeight: FontWeight.w700,
-          color: widget.themeColor,
-          height: 1.4,
-        ),
-      ),
-    );
-  }
-
-  Widget _buildImageErrorPlaceholder() {
-    return Container(
-      color: AppTheme.surface,
-      child: Center(
+    return GameLayout(
+      title: context.l10n.elementTypeScratch,
+      instruction: _done
+          ? (isImageUrl(widget.content)
+                ? context.l10n.scratchRevealedImage
+                : context.l10n.scratchRevealed)
+          : context.l10n.scratchHint,
+      colors: _colors,
+      solved: _done,
+      board: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
         child: Column(
-          mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              Icons.broken_image_outlined,
-              color: AppTheme.textLight,
-              size: 36,
+            Flexible(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxHeight: 440),
+                child: _buildScratchArea(),
+              ),
             ),
-            const SizedBox(height: 8),
-            Text(
-              'Image introuvable',
-              style: TextStyle(fontSize: 12, color: AppTheme.textLight),
-            ),
+            const SizedBox(height: 18),
+            _buildProgress(),
           ],
         ),
       ),
-    );
-  }
-
-  // ── Barre de progression ──────────────────────────────────────────────────
-
-  Widget _buildProgress() {
-    final percent = (_scratchedCells.length / (_gridRes * _gridRes) * 100)
-        .round()
-        .clamp(0, 100);
-
-    return AnimatedOpacity(
-      opacity: _fullyRevealed ? 0 : 1,
-      duration: const Duration(milliseconds: 300),
-      child: Column(
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(4),
-            child: LinearProgressIndicator(
-              value: percent / 100,
-              minHeight: 6,
-              backgroundColor: AppTheme.divider,
-              valueColor: AlwaysStoppedAnimation<Color>(widget.themeColor),
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            context.l10n.scratchProgress(percent),
-            style: TextStyle(fontSize: 12, color: AppTheme.textLight),
-          ),
-        ],
+      bottom: GameBottomButton(
+        colors: _colors,
+        solved: _done,
+        resetLabel: context.l10n.scratchRestart,
+        onReset: _restart,
       ),
     );
   }
 
-  // ── Bouton retour ─────────────────────────────────────────────────────────
-
-  Widget _buildReturnButton(BuildContext context) {
-    return ScaleTransition(
-      scale: _revealAnim,
-      child: ElevatedButton.icon(
-        onPressed: () {
-          setState(() => _poppingScheduled = true);
-          Navigator.pop(context, true);
+  Widget _buildScratchArea() {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(28),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          _area = constraints.biggest;
+          return Stack(
+            fit: StackFit.expand,
+            children: [
+              _buildContent(),
+              FadeTransition(
+                opacity: ReverseAnimation(_reveal),
+                child: IgnorePointer(
+                  ignoring: _done,
+                  child: GestureDetector(
+                    onPanStart: _start,
+                    onPanUpdate: _move,
+                    child: CustomPaint(
+                      painter: _ScratchPainter(
+                        emoji: widget.emoji,
+                        strokes: _strokes,
+                        brushRadius: _brushRadius,
+                        version: _version,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          );
         },
-        icon: const Icon(Icons.celebration_rounded, size: 18),
-        label: Text(context.l10n.scratchBackToSurprise),
-        style: ElevatedButton.styleFrom(
-          backgroundColor: widget.themeColor,
-          foregroundColor: Colors.white,
-          padding: const EdgeInsets.symmetric(vertical: 16),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
-          ),
+      ),
+    );
+  }
+
+  Widget _buildContent() {
+    if (isImageUrl(widget.content)) {
+      return Image.network(
+        widget.content,
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => const MissingPicture(),
+      );
+    }
+    return Container(
+      color: AppTheme.white,
+      alignment: Alignment.center,
+      padding: const EdgeInsets.all(24),
+      child: SingleChildScrollView(
+        child: Text(
+          widget.content,
+          textAlign: TextAlign.center,
+          style: AppTheme.title.copyWith(fontSize: 32, height: 1.15),
         ),
       ),
+    );
+  }
+
+  Widget _buildProgress() {
+    final percent = _done ? 100 : (_ratio * 100).round();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          context.l10n.scratchProgress(percent),
+          style: AppTheme.section.copyWith(fontSize: 15, color: _colors.on),
+        ),
+        const SizedBox(height: 8),
+        LinearProgressIndicator(
+          value: percent / 100,
+          minHeight: 9,
+          borderRadius: BorderRadius.circular(5),
+          backgroundColor: _colors.dark,
+          color: _colors.on,
+        ),
+      ],
     );
   }
 }
 
-// ── Painter du calque argenté ─────────────────────────────────────────────────
+// ── Calque argenté ────────────────────────────────────────────────────────────
 
 class _ScratchPainter extends CustomPainter {
-  final List<Offset> points;
+  final String emoji;
+  final List<List<Offset>> strokes;
   final double brushRadius;
-  final bool fullyOpaque;
-
-  static const _overlayColor = Color(0xFFB0BEC5);
-  static const _shimmerColor = Color(0xFFCFD8DC);
-  static const _shimmerColor2 = Color(0xFF90A4AE);
+  final int version;
 
   const _ScratchPainter({
-    required this.points,
+    required this.emoji,
+    required this.strokes,
     required this.brushRadius,
-    this.fullyOpaque = false,
+    required this.version,
   });
 
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.saveLayer(Offset.zero & size, Paint());
+    final area = Offset.zero & size;
+    canvas.saveLayer(area, Paint());
+    canvas.drawPicture(_foil(size));
 
-    // Fond gris argenté
-    canvas.drawRect(Offset.zero & size, Paint()..color = _overlayColor);
-
-    // Rayures shimmer diagonales
-    final shimmerPaint = Paint()
-      ..color = _shimmerColor
-      ..strokeWidth = 4;
-    final shimmerPaint2 = Paint()
-      ..color = _shimmerColor2
-      ..strokeWidth = 1.5;
-    const spacing = 14.0;
-    final diag = math.sqrt(size.width * size.width + size.height * size.height);
-    for (double x = -diag; x < diag + size.width; x += spacing) {
-      canvas.drawLine(
-        Offset(x, 0),
-        Offset(x + size.height, size.height),
-        shimmerPaint,
-      );
-      canvas.drawLine(
-        Offset(x + spacing / 2, 0),
-        Offset(x + spacing / 2 + size.height, size.height),
-        shimmerPaint2,
-      );
-    }
-
-    // Texte d'invite (avant tout grattage)
-    if (points.isEmpty && !fullyOpaque) {
-      final tp = TextPainter(
-        text: const TextSpan(
-          text: '🪙  Gratte ici !',
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w700,
-            color: Color(0xFF546E7A),
-          ),
-        ),
-        textDirection: ui.TextDirection.ltr,
-      )..layout();
-      tp.paint(
-        canvas,
-        Offset((size.width - tp.width) / 2, (size.height - tp.height) / 2),
-      );
-    }
-
-    // Effacement des zones grattées
-    if (!fullyOpaque) {
-      final erasePaint = Paint()
-        ..blendMode = BlendMode.clear
-        ..style = PaintingStyle.fill;
-      for (final p in points) {
-        canvas.drawCircle(p, brushRadius, erasePaint);
+    final erase = Paint()
+      ..blendMode = BlendMode.clear
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round
+      ..strokeWidth = brushRadius * 2;
+    for (final stroke in strokes) {
+      if (stroke.length == 1) {
+        canvas.drawCircle(
+          stroke.first,
+          brushRadius,
+          Paint()..blendMode = BlendMode.clear,
+        );
+      } else {
+        canvas.drawPath(Path()..addPolygon(stroke, false), erase);
       }
     }
-
     canvas.restore();
+  }
+
+  // Le calque ne change qu'avec l'emoji et la taille : on le garde entre deux
+  // images pour que le grattage reste fluide.
+  static ui.Picture? _picture;
+  static (String, Size)? _pictureKey;
+
+  ui.Picture _foil(Size size) {
+    final key = (emoji, size);
+    if (_picture != null && _pictureKey == key) return _picture!;
+    final recorder = ui.PictureRecorder();
+    final canvas = Canvas(recorder);
+    canvas.clipRect(Offset.zero & size);
+    canvas.drawRect(
+      Offset.zero & size,
+      Paint()..color = const Color(0xFFC4C5CF),
+    );
+    // Deux reflets en diagonale.
+    final shine = Paint()..color = const Color(0xFFD9DAE1);
+    for (final y in [0.32, 0.86]) {
+      canvas.drawPath(
+        Path()..addPolygon([
+          Offset(0, size.height * y),
+          Offset(size.width, size.height * y - size.width * 0.5),
+          Offset(size.width, size.height * y - size.width * 0.34),
+          Offset(0, size.height * y + size.width * 0.16),
+        ], true),
+        shine,
+      );
+    }
+    EmojiMotif.paint(canvas, size, emoji, size: 42, gap: 76, opacity: 0.6);
+    _picture?.dispose();
+    _pictureKey = key;
+    return _picture = recorder.endRecording();
   }
 
   @override
   bool shouldRepaint(_ScratchPainter old) =>
-      old.points.length != points.length || old.fullyOpaque != fullyOpaque;
+      old.version != version || old.emoji != emoji;
 }

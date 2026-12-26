@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/settings/presentation/screens/settings_screen.dart';
 import '../../features/surprise/domain/entities/surprise.dart';
+import '../../features/surprise/domain/entities/surprise_element.dart';
 import '../../features/surprise/presentation/screens/create_surprise_screen.dart';
 import '../../features/surprise/presentation/screens/edit_surprise_screen.dart';
 import '../../features/surprise/presentation/screens/home_screen.dart';
@@ -10,6 +11,8 @@ import '../../features/surprise/presentation/screens/surprise_detail_screen.dart
 import '../../features/motus_game/presentation/screens/motus_game_screen.dart';
 import '../../features/scratch_game/presentation/screens/scratch_game_screen.dart';
 import '../../features/code_game/presentation/screens/code_game_screen.dart';
+import '../../features/puzzle_game/presentation/screens/puzzle_game_screen.dart';
+import '../../features/word_game/presentation/screens/word_game_screen.dart';
 
 // ─── Args ─────────────────────────────────────────────────────────────────────
 
@@ -21,41 +24,19 @@ class SurpriseRouteArgs {
   const SurpriseRouteArgs({required this.surprise, this.isOwner = false});
 }
 
-/// Paramètres passés via [GoRouter.extra] pour la route du jeu Motus.
-class MotusRouteArgs {
-  final String elementId;
-  final String word;
-  final Color themeColor;
+/// Paramètres passés via [GoRouter.extra] pour la route d'un jeu.
+class GameRouteArgs {
+  final ElementType type;
 
-  const MotusRouteArgs({
-    required this.elementId,
-    required this.word,
-    required this.themeColor,
-  });
-}
-
-/// Paramètres passés via [GoRouter.extra] pour la route du jeu Gratte-moi.
-class ScratchRouteArgs {
-  final String elementId;
+  /// Mot, code, message ou URL d'image selon le jeu.
   final String content;
+  final String emoji;
   final Color themeColor;
 
-  const ScratchRouteArgs({
-    required this.elementId,
+  const GameRouteArgs({
+    required this.type,
     required this.content,
-    required this.themeColor,
-  });
-}
-
-/// Paramètres passés via [GoRouter.extra] pour la route du jeu Code Secret.
-class CodeGameRouteArgs {
-  final String elementId;
-  final String code;
-  final Color themeColor;
-
-  const CodeGameRouteArgs({
-    required this.elementId,
-    required this.code,
+    required this.emoji,
     required this.themeColor,
   });
 }
@@ -104,33 +85,39 @@ final GoRouter appRouter = GoRouter(
       ],
     ),
 
-    // Jeu Motus plein écran
+    // Jeux plein écran. Chaque écran retourne `true` quand le jeu est résolu.
     GoRoute(
-      path: '/motus',
+      path: '/game',
       builder: (context, state) {
-        final args = state.extra as MotusRouteArgs;
-        return MotusGameScreen(word: args.word, themeColor: args.themeColor);
-      },
-    ),
-
-    // Jeu Gratte-moi plein écran
-    GoRoute(
-      path: '/scratch',
-      builder: (context, state) {
-        final args = state.extra as ScratchRouteArgs;
-        return ScratchGameScreen(
-          content: args.content,
-          themeColor: args.themeColor,
-        );
-      },
-    ),
-
-    // Jeu Code Secret plein écran
-    GoRoute(
-      path: '/code-game',
-      builder: (context, state) {
-        final args = state.extra as CodeGameRouteArgs;
-        return CodeGameScreen(code: args.code, themeColor: args.themeColor);
+        final args = state.extra as GameRouteArgs;
+        final color = args.themeColor;
+        return switch (args.type) {
+          ElementType.motusGame => MotusGameScreen(
+            word: args.content,
+            themeColor: color,
+          ),
+          ElementType.codeGame => CodeGameScreen(
+            code: args.content,
+            themeColor: color,
+          ),
+          ElementType.wordGame => WordGameScreen(
+            word: args.content,
+            themeColor: color,
+          ),
+          ElementType.puzzle => PuzzleGameScreen(
+            imageUrl: args.content,
+            themeColor: color,
+          ),
+          ElementType.scratchGame => ScratchGameScreen(
+            content: args.content,
+            emoji: args.emoji,
+            themeColor: color,
+          ),
+          ElementType.text ||
+          ElementType.image ||
+          ElementType.date ||
+          ElementType.location => throw ArgumentError.value(args.type, 'type'),
+        };
       },
     ),
 

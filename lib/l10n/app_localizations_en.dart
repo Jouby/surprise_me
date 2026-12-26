@@ -579,4 +579,136 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get premiumGamesLocked => 'Games are available to Premium users only.';
+
+  @override
+  String elementsTotal(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String revealedCount(int count, int total) {
+    return '$count of $total revealed';
+  }
+
+  @override
+  String get changeEmoji => 'Change emoji';
+
+  @override
+  String get chooseEmoji => 'Choose an emoji';
+
+  @override
+  String get emojiParties => 'Parties';
+
+  @override
+  String get emojiTravel => 'Travel';
+
+  @override
+  String get emojiMusic => 'Music';
+
+  @override
+  String get emojiFood => 'Food';
+
+  @override
+  String get emojiActivities => 'Activities';
+
+  @override
+  String get emojiNature => 'Nature';
+
+  @override
+  String get emojiLove => 'Love';
+
+  @override
+  String get emojiFamily => 'Family';
+
+  @override
+  String get colorBlue => 'Blue';
+
+  @override
+  String get colorCoral => 'Coral';
+
+  @override
+  String get colorTeal => 'Teal';
+
+  @override
+  String get colorPurple => 'Purple';
+
+  @override
+  String get colorPink => 'Pink';
+
+  @override
+  String get colorGreen => 'Green';
+
+  @override
+  String get colorBlack => 'Black';
+
+  @override
+  String get colorCurrent => 'Current color';
+
+  @override
+  String get elementShort => 'Item';
+
+  @override
+  String get duplicate => 'Duplicate';
+
+  @override
+  String get showAction => 'Show';
+
+  @override
+  String get hideAction => 'Hide';
+
+  @override
+  String get reveal => 'Reveal';
+
+  @override
+  String get revealedTitle => 'It\'s revealed!';
+
+  @override
+  String get wellPlaced => 'Right spot';
+
+  @override
+  String get misplaced => 'Wrong spot';
+
+  @override
+  String get validate => 'Submit';
+
+  @override
+  String get eraseLetter => 'Erase';
+
+  @override
+  String get wordGameInstruction => 'Put the letters in the right order';
+
+  @override
+  String get playWordGame => 'Play the word game';
+
+  @override
+  String get playPuzzle => 'Play the puzzle';
+
+  @override
+  String get puzzleInstruction => 'Slide the pieces to rebuild the picture';
+
+  @override
+  String get puzzleMovableHint => 'Outlined pieces can move';
+
+  @override
+  String get puzzleSolved => 'Well done! Picture rebuilt!';
+
+  @override
+  String get puzzleFormHint =>
+      'The picture will be cut into 9 shuffled pieces. The player must put them back in order.';
+
+  @override
+  String get imageNotFound => 'Picture not found';
+
+  @override
+  String get locationHint => 'E.g. Palace of Versailles';
+
+  @override
+  String get unlockCodeHelper =>
+      'Share it aloud, by text, or hide it in another item.';
 }

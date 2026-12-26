@@ -1,91 +1,158 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:google_fonts/google_fonts.dart';
 
+/// Jetons de design de l'app.
+///
+/// Le principe : un fond neutre (blanc, gris, encre) et, dès qu'une surprise
+/// est affichée, sa couleur en aplat avec son emoji en très grand. Les teintes
+/// dérivées de la couleur d'une surprise sont dans `SurpriseColors`.
 class AppTheme {
-  static const Color primary = Color(0xFF1A3A5C);
-  static const Color primaryLight = Color(0xFF2E6DA4);
-  static const Color accent = Color(0xFF4A9FD4);
-  static const Color accentLight = Color(0xFFADD8F0);
-  static const Color surface = Color(0xFFF0F7FF);
-  static const Color cardBg = Color(0xFFFFFFFF);
-  static const Color textDark = Color(0xFF0D2035);
-  static const Color textMid = Color(0xFF4A6580);
-  static const Color textLight = Color(0xFF8AAABF);
-  static const Color divider = Color(0xFFD6E8F5);
-  static const Color blurOverlay = Color(0xFFE8F3FB);
-  static const Color preview = Color(0xFF7C5CBF);
+  static const String fontFamily = 'RethinkSans';
 
-  static ThemeData get theme => ThemeData(
-    useMaterial3: true,
-    colorScheme: ColorScheme.fromSeed(
-      seedColor: primary,
-      brightness: Brightness.light,
-      surface: surface,
-    ),
-    scaffoldBackgroundColor: surface,
-    textTheme: GoogleFonts.dmSansTextTheme().copyWith(
-      displayLarge: GoogleFonts.dmSerifDisplay(
-        color: textDark,
-        fontWeight: FontWeight.w400,
-      ),
-      headlineMedium: GoogleFonts.dmSerifDisplay(
-        color: textDark,
-        fontWeight: FontWeight.w400,
-      ),
-      titleLarge: GoogleFonts.dmSans(
-        color: textDark,
-        fontWeight: FontWeight.w600,
-      ),
-      titleMedium: GoogleFonts.dmSans(
-        color: textDark,
-        fontWeight: FontWeight.w500,
-      ),
-      bodyLarge: GoogleFonts.dmSans(color: textMid),
-      bodyMedium: GoogleFonts.dmSans(color: textMid),
-      labelLarge: GoogleFonts.dmSans(
-        color: cardBg,
-        fontWeight: FontWeight.w600,
-        letterSpacing: 0.5,
-      ),
-    ),
-    appBarTheme: AppBarTheme(
-      backgroundColor: surface,
-      surfaceTintColor: Colors.transparent,
-      elevation: 0,
-      titleTextStyle: GoogleFonts.dmSerifDisplay(color: textDark, fontSize: 22),
-      iconTheme: const IconThemeData(color: textDark),
-    ),
-    elevatedButtonTheme: ElevatedButtonThemeData(
-      style: ElevatedButton.styleFrom(
-        backgroundColor: primary,
-        foregroundColor: cardBg,
-        elevation: 0,
-        padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 16),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        textStyle: GoogleFonts.dmSans(
-          fontWeight: FontWeight.w600,
-          fontSize: 15,
+  static const Color ink = Color(0xFF14131A);
+  static const Color white = Color(0xFFFFFFFF);
+  static const Color grey = Color(0xFFEFEEF2);
+  static const Color muted = Color(0xFF5B5866);
+  static const Color border = Color(0xFF8D8A99);
+  static const Color danger = Color(0xFFB3141D);
+
+  /// Lettre ou chiffre présent mais mal placé dans les jeux.
+  static const Color misplaced = Color(0xFFFFC53D);
+
+  // ── Rayons ────────────────────────────────────────────────────────────────
+  static const double radiusField = 16;
+  static const double radiusButton = 18;
+  static const double radiusCard = 20;
+  static const double radiusBlock = 24;
+  static const double radiusPanel = 32;
+
+  // ── Textes ────────────────────────────────────────────────────────────────
+  static const TextStyle display = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 38,
+    height: 1,
+    fontWeight: FontWeight.w800,
+    letterSpacing: -1,
+    color: ink,
+  );
+  static const TextStyle title = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 28,
+    height: 1.1,
+    fontWeight: FontWeight.w800,
+    letterSpacing: -0.6,
+    color: ink,
+  );
+  static const TextStyle section = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 17,
+    height: 1.25,
+    fontWeight: FontWeight.w700,
+    color: ink,
+  );
+  static const TextStyle body = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 16,
+    height: 1.4,
+    fontWeight: FontWeight.w500,
+    color: ink,
+  );
+  static const TextStyle hint = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 14,
+    height: 1.4,
+    fontWeight: FontWeight.w500,
+    color: muted,
+  );
+
+  /// Style des codes (partage, déverrouillage).
+  static const TextStyle code = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 32,
+    height: 1.2,
+    fontWeight: FontWeight.w800,
+    letterSpacing: 6,
+    color: ink,
+  );
+
+  /// Icônes de la barre d'état lisibles sur [background].
+  static SystemUiOverlayStyle overlayFor(Color background) =>
+      ThemeData.estimateBrightnessForColor(background) == Brightness.dark
+      ? SystemUiOverlayStyle.light
+      : SystemUiOverlayStyle.dark;
+
+  static OutlineInputBorder _fieldBorder(Color color, double width) =>
+      OutlineInputBorder(
+        borderRadius: BorderRadius.circular(radiusField),
+        borderSide: BorderSide(color: color, width: width),
+      );
+
+  static ThemeData get theme {
+    final base = ThemeData(
+      useMaterial3: true,
+      fontFamily: fontFamily,
+      colorScheme:
+          ColorScheme.fromSeed(
+            seedColor: ink,
+            brightness: Brightness.light,
+          ).copyWith(
+            primary: ink,
+            onPrimary: white,
+            secondary: ink,
+            onSecondary: white,
+            surface: white,
+            onSurface: ink,
+            onSurfaceVariant: muted,
+            surfaceContainerHigh: white,
+            surfaceContainerHighest: grey,
+            outline: border,
+            error: danger,
+            onError: white,
+          ),
+      scaffoldBackgroundColor: white,
+    );
+    return base.copyWith(
+      textTheme: base.textTheme.apply(bodyColor: ink, displayColor: ink),
+      dialogTheme: DialogThemeData(
+        backgroundColor: white,
+        surfaceTintColor: Colors.transparent,
+        titleTextStyle: title.copyWith(fontSize: 22),
+        contentTextStyle: body.copyWith(color: muted),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(radiusBlock),
         ),
       ),
-    ),
-    inputDecorationTheme: InputDecorationTheme(
-      filled: true,
-      fillColor: surface,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: divider, width: 1.5),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: ink,
+          textStyle: section.copyWith(fontSize: 16),
+        ),
       ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: divider, width: 1.5),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: ink,
+        contentTextStyle: body.copyWith(color: white, fontSize: 15),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(radiusField),
+        ),
       ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: primaryLight, width: 2),
+      progressIndicatorTheme: const ProgressIndicatorThemeData(color: ink),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: white,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 18,
+          vertical: 15,
+        ),
+        border: _fieldBorder(border, 1.5),
+        enabledBorder: _fieldBorder(border, 1.5),
+        focusedBorder: _fieldBorder(ink, 2),
+        errorBorder: _fieldBorder(danger, 1.5),
+        focusedErrorBorder: _fieldBorder(danger, 2),
+        hintStyle: body.copyWith(color: muted, letterSpacing: 0),
+        errorStyle: hint.copyWith(color: danger, fontSize: 13),
+        errorMaxLines: 3,
       ),
-      hintStyle: GoogleFonts.dmSans(color: textLight),
-      labelStyle: GoogleFonts.dmSans(color: textMid),
-    ),
-  );
+    );
+  }
 }

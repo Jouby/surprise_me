@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/widgets/app_layout.dart';
 import '../../domain/entities/code_game_state.dart';
 
 /// Champ de formulaire utilisé lors de la création d'un élément Code Secret.
@@ -40,33 +41,22 @@ class _CodeGameFormFieldState extends State<CodeGameFormField> {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        TextField(
-          controller: _controller,
-          keyboardType: TextInputType.number,
-          maxLength: CodeGameState.codeLength,
-          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-          onChanged: widget.onChanged,
-          decoration: InputDecoration(
-            labelText: context.l10n.codeGameSecretLabel,
-            hintText: context.l10n.codeGameSecretHint,
-            prefixIcon: const Icon(Icons.lock_outline_rounded, size: 20),
-            errorText: widget.errorText,
-            counterText: '',
-          ),
+    return LabeledField(
+      label: context.l10n.codeGameSecretLabel,
+      helper: context.l10n.codeGameFormHint,
+      error: widget.errorText,
+      child: TextField(
+        controller: _controller,
+        keyboardType: TextInputType.number,
+        maxLength: CodeGameState.codeLength,
+        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+        style: AppTheme.section.copyWith(letterSpacing: 2),
+        onChanged: widget.onChanged,
+        decoration: InputDecoration(
+          hintText: context.l10n.codeGameSecretHint,
+          counterText: '',
         ),
-        const SizedBox(height: 6),
-        Text(
-          context.l10n.codeGameFormHint,
-          style: TextStyle(
-            fontSize: 12,
-            color: AppTheme.textLight,
-            height: 1.4,
-          ),
-        ),
-      ],
+      ),
     );
   }
 }
